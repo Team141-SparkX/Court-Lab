@@ -31,10 +31,21 @@ class Settings(BaseSettings):
     pose_target_fps: PositiveInt = Field(default=10, exclude=True)
     max_concurrent_pose_analyses: PositiveInt = Field(default=1, exclude=True)
 
-    @field_validator("upload_dir", "pose_model_path", "pose_output_dir")
+    overlay_output_dir: Path = Field(default=Path("outputs/overlays"), exclude=True)
+    pose_min_visibility: float = Field(default=0.5, ge=0, le=1, exclude=True)
+    overlay_interpolation_enabled: bool = Field(default=True, exclude=True)
+    max_concurrent_overlay_jobs: PositiveInt = Field(default=1, exclude=True)
+
+    @field_validator("upload_dir", "pose_model_path", "pose_output_dir", "overlay_output_dir")
     @classmethod
     def resolve_backend_path(cls, value: Path) -> Path:
         return (BACKEND_DIR / value).resolve()
+
+    @model_validator(mode="after")
+    def separate_outputs(self) -> "Settings":
+        if self.overlay_output_dir == self.upload_dir:
+            raise ValueError("Overlay storage must be separate from uploads")
+        return self
 
     @field_validator("frontend_url")
     @classmethod

@@ -119,7 +119,7 @@ def analyze_pose(video_id: UUID, settings: Settings, frame_step: int | None) -> 
         raise HTTPException(500, "Unable to process video poses.") from None
 
 
-def get_landmarks(video_id: UUID, settings: Settings, offset: int, limit: int) -> PosePage:
+def load_pose(video_id: UUID, settings: Settings) -> tuple[StoredPose, bytes]:
     video = settings.upload_dir / f"{video_id}.mp4"
     path = settings.pose_output_dir / f"{video_id}.json"
     try:
@@ -127,11 +127,17 @@ def get_landmarks(video_id: UUID, settings: Settings, offset: int, limit: int) -
             raise HTTPException(404, "Video not found.")
         if path.is_symlink() or not path.is_file():
             raise HTTPException(404, "Pose results not found.")
-        stored = StoredPose.model_validate_json(path.read_bytes(), strict=True)
+        data = path.read_bytes()
+        stored = StoredPose.model_validate_json(data, strict=True)
         if stored.video_id != video_id:
             raise ValueError("Unexpected video ID")
     except (OSError, ValueError):
         raise HTTPException(500, "Unable to read saved pose results.") from None
+    return stored, data
+
+
+def get_landmarks(video_id: UUID, settings: Settings, offset: int, limit: int) -> PosePage:
+    stored, _ = load_pose(video_id, settings)
     return PosePage(
         video_id=video_id,
         total_processed_frames=stored.frames_processed,

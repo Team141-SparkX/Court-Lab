@@ -1,4 +1,4 @@
-from threading import BoundedSemaphore
+from threading import BoundedSemaphore, Lock
 
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
@@ -16,6 +16,8 @@ def create_app(settings: Settings) -> FastAPI:
     )
     app.state.settings = settings
     app.state.pose_slots = BoundedSemaphore(settings.max_concurrent_pose_analyses)
+    app.state.overlay_lock = Lock()
+    app.state.overlay_jobs = set()
     app.include_router(videos_router, prefix="/api/v1")
     app.add_middleware(
         CORSMiddleware,
@@ -23,6 +25,7 @@ def create_app(settings: Settings) -> FastAPI:
         allow_credentials=False,
         allow_methods=["GET", "POST", "OPTIONS"],
         allow_headers=["Content-Type", "Accept"],
+        expose_headers=["X-Overlay-Source", "Content-Range", "Accept-Ranges"],
     )
 
     @app.get("/", summary="Get API information")

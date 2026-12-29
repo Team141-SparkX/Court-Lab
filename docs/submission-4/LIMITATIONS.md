@@ -34,13 +34,27 @@ Use `GET /api/v1/videos/{video_id}/pose/landmarks?offset=0&limit=10` to read sav
 
 CPU inference runs in a worker thread with a fresh model session per analysis. `MAX_CONCURRENT_POSE_ANALYSES` defaults to one per server worker. Excess requests receive HTTP 429. Separate workers have independent capacity. There is no shared queue or result history.
 
+## Skeleton overlays
+
+After saving pose results, request `GET /api/v1/videos/{video_id}/overlay/frame/{frame_index}` for a JPEG preview. The zero-based index refers to the original video. The `X-Overlay-Source` header reports detected, interpolated or none. Preview requests decode sequentially to the requested index and do not save images.
+
+OpenCV draws 26 anti-aliased body connections and circular joints, excluding the face. Green lines and white centres have dark borders. Sizes scale with the shorter frame dimension. A joint needs finite on-screen x and y and visibility of at least `POSE_MIN_VISIBILITY` (default 0.5). Missing visibility excludes it. Missing presence is allowed, but a reported presence must meet the same threshold. Both endpoints must qualify to draw a line.
+
+Exact stored indices take priority. With `OVERLAY_INTERPOLATION_ENABLED` enabled (default), intermediate frames use linear interpolation by original index between consecutive samples at most 200 ms apart. Each joint must qualify at both ends. Missing detections interrupt interpolation. No extrapolation is performed. The summary counts interpolated frames within frames_with_overlay. Interpolation estimates motion and can miss rapid changes. Occluded arms can disappear or overlap. In the local trial the torso lines crossed during the side-on follow-through at frame 64 and arm segments were missing at frame 85. These visualisations do not establish biomechanical accuracy or identify strokes.
+
+Call `POST /api/v1/videos/{video_id}/overlay` to encode a silent MP4 from the original frames and saved pose JSON. There is no new inference. FFmpeg is resolved by imageio-ffmpeg and requires libx264. The output uses H.264, yuv420p and fast-start metadata. Odd dimensions receive one black pixel of padding on the right or bottom as needed. Nominal FPS is constant, so variable-rate timing may differ. Audio is omitted. Lossy compression and colour conversion may change pixels.
+
+The worker streams one frame at a time and holds the pose data in memory. By default one generation runs per worker (`MAX_CONCURRENT_OVERLAY_JOBS`). Duplicate jobs for a video in the same worker and excess jobs return HTTP 429. Workers do not share locks. Completed videos replace the previous output atomically at `backend/outputs/overlays/<video_id>.mp4`. Keep `OVERLAY_OUTPUT_DIR` separate from uploads and outside Git and public storage. Local outputs have no automatic expiry.
+
+Use `GET /api/v1/videos/{video_id}/overlay` for inline playback with byte ranges or append `?download=true`. A saved pose file fingerprint in the MP4 is checked against the current JSON. Changed content returns HTTP 409 until regenerated. Regenerate manually after changing rendering settings. Playback and seeking were verified in headless Chromium. Other browsers and device codecs have not been verified.
+
 ## Planned MVP
 
 CourtLab will analyse recorded videos of one player performing tennis forehands. The plan is to use a pretrained pose estimation model to measure body movement and apply rules to those measurements to generate technique feedback. Other strokes, multi-player analysis and live video are outside the MVP scope.
 
 ## Technical limitations
 
-Automated tennis analysis and technique feedback are pending. Recording conditions and pose estimation failures have yet to be evaluated. Accuracy has not been evaluated.
+Automated tennis analysis and technique feedback are pending. Systematic evaluation across recording conditions and independent accuracy testing remain pending.
 
 ## Sample data
 

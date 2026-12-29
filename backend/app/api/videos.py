@@ -1,9 +1,12 @@
 from uuid import UUID
 
-from fastapi import APIRouter, File, HTTPException, Query, Request, UploadFile
+from fastapi import APIRouter, File, HTTPException, Path, Query, Request, Response, UploadFile
+from fastapi.responses import FileResponse
 
+from app.schemas.overlay import OverlaySummary
 from app.schemas.pose import PosePage, PoseSummary
 from app.schemas.video import VideoMetadataResponse, VideoUploadResponse
+from app.services.overlay_service import generate_overlay, overlay_file, preview
 from app.services.pose_service import analyze_pose, get_landmarks
 from app.services.video_service import get_metadata, save_video
 
@@ -98,3 +101,70 @@ def pose_landmarks(
     Offset counts processed records, including frames with no detection.
     """
     return get_landmarks(video_id, request.app.state.settings, offset, limit)
+
+
+@router.get(
+    "/{video_id}/overlay/frame/{frame_index}",
+    summary="Preview a skeleton on one source frame",
+    response_class=Response,
+    responses={
+        200: {"content": {"image/jpeg": {}}, "description": "JPEG with X-Overlay-Source header"},
+        404: {"description": "Missing video or pose results"},
+    },
+)
+def overlay_preview(video_id: UUID, request: Request, frame_index: int = Path(ge=0)):
+    """Use a zero-based index. X-Overlay-Source is detected, interpolated or none."""
+    image, kind = preview(video_id, frame_index, request.app.state.settings)
+    return Response(image, media_type="image/jpeg", headers={
+        "X-Overlay-Source": kind, "Cache-Control": "no-store",
+    })
+
+
+@router.post(
+    "/{video_id}/overlay",
+    summary="Generate a silent H.264 skeleton overlay",
+    responses={
+        400: {"description": "No reliable landmarks or incomplete video"},
+        404: {"description": "Missing video or pose results"},
+        409: {"description": "Pose data changed or does not match"},
+        429: {"description": "Overlay generation busy"},
+        503: {"description": "Encoder unavailable"},
+    },
+)
+def create_overlay(video_id: UUID, request: Request) -> OverlaySummary:
+    """Use saved landmarks only. Counts include interpolated frames in frames_with_overlay."""
+    state = request.app.state
+    with state.overlay_lock:
+        busy = len(state.overlay_jobs) >= state.settings.max_concurrent_overlay_jobs
+        if busy or video_id in state.overlay_jobs:
+            raise HTTPException(429, "Overlay generation busy. Please try again later.")
+        state.overlay_jobs.add(video_id)
+    try:
+        return generate_overlay(video_id, state.settings)
+    finally:
+        with state.overlay_lock:
+            state.overlay_jobs.remove(video_id)
+
+
+@router.get(
+    "/{video_id}/overlay",
+    summary="Play or download the current annotated MP4",
+    response_class=FileResponse,
+    responses={
+        200: {"content": {"video/mp4": {}}, "description": "Annotated video"},
+        206: {"description": "Requested byte range"},
+        404: {"description": "Missing overlay, source or pose results"},
+        409: {"description": "Overlay outdated"},
+        416: {"description": "Range outside video"},
+    },
+)
+def play_overlay(video_id: UUID, request: Request, download: bool = False):
+    """Serve the saved MP4 inline with byte ranges, or use download=true."""
+    path = overlay_file(video_id, request.app.state.settings)
+    return FileResponse(
+        path,
+        media_type="video/mp4",
+        filename=f"{video_id}-overlay.mp4",
+        content_disposition_type="attachment" if download else "inline",
+        headers={"Cache-Control": "private, no-store"},
+    )
