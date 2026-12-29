@@ -3,10 +3,11 @@ from ipaddress import ip_address
 from pathlib import Path
 from typing import Literal
 
-from pydantic import AnyHttpUrl, PositiveInt, field_validator, model_validator
+from pydantic import AnyHttpUrl, Field, PositiveInt, field_validator, model_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
-ROOT_ENV = Path(__file__).resolve().parents[3] / ".env"
+BACKEND_DIR = Path(__file__).resolve().parents[2]
+ROOT_ENV = BACKEND_DIR.parent / ".env"
 DEV_ORIGINS = ("http://localhost:5173", "http://127.0.0.1:5173")
 
 
@@ -21,7 +22,13 @@ class Settings(BaseSettings):
     database_url: str = "sqlite:///./data/courtlab.db"
     frontend_url: str = DEV_ORIGINS[0]
     max_video_size_mb: PositiveInt = 50
+    upload_dir: Path = Field(default=BACKEND_DIR / "uploads", exclude=True)
     max_video_duration_seconds: PositiveInt = 30
+
+    @field_validator("upload_dir")
+    @classmethod
+    def resolve_upload_dir(cls, value: Path) -> Path:
+        return (BACKEND_DIR / value).resolve()
 
     @field_validator("frontend_url")
     @classmethod

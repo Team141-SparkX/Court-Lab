@@ -1,6 +1,7 @@
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 
+from app.api.videos import router as videos_router
 from app.core.config import Settings
 
 
@@ -11,6 +12,8 @@ def create_app(settings: Settings) -> FastAPI:
         version="0.1.0",
         debug=settings.debug,
     )
+    app.state.settings = settings
+    app.include_router(videos_router, prefix="/api/v1")
     app.add_middleware(
         CORSMiddleware,
         allow_origins=settings.cors_origins,

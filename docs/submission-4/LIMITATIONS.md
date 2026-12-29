@@ -4,7 +4,13 @@ Team 141 | SparkX 2026 | Submission 4
 
 ## Current implementation
 
-This milestone establishes the project folders, Git ignore rules and environment template. Video analysis and technique feedback are not yet implemented.
+The FastAPI backend includes API information, health checks, configurable CORS and a multipart upload route at `POST /api/v1/videos/upload`. Startup requires `python-multipart`.
+
+Uploads require a non-empty file with an .mp4 extension (case-insensitive), the video/mp4 media type and an ftyp marker at byte offset four. This basic signature check cannot establish whether a file contains playable video. Full decoding and duration validation are planned for Commit 05.
+
+The default limit is 50 MB (50 x 1024 x 1024 bytes). Set `MAX_VIDEO_SIZE_MB` to change it. The limit applies while copying the parsed upload. The multipart parser can spool data before this check, so public deployment also needs a request size limit.
+
+Videos remain on local disk as UUID-named MP4 files in `backend/uploads/`. Relative `UPLOAD_DIR` values resolve from `backend/`. Keep custom storage outside publicly served folders and Git tracking. This storage is temporary in purpose, but successful uploads have no automatic expiry. Define retention and implement cleanup before public deployment.
 
 ## Planned MVP
 
@@ -12,7 +18,7 @@ CourtLab will analyse recorded videos of one player performing tennis forehands.
 
 ## Technical limitations
 
-Document supported video formats, recording conditions and observed pose estimation failures after testing. Accuracy has not been evaluated.
+Automated analysis and technique feedback are pending. Recording conditions and pose estimation failures have yet to be evaluated. Accuracy has not been evaluated.
 
 ## Sample data
 
