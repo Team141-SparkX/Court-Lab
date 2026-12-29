@@ -27,3 +27,11 @@ OpenAI Codex implemented the multipart upload route, Pydantic response model, fi
 Initial verification was blocked by a missing multipart package. After the developer installed python-multipart, Codex verified and pinned version 0.0.37 in the existing environment. The dependency check passed. Codex fixed a Windows environment variable length error by assigning short pytest IDs to upload rejection cases. All 45 previous and 25 new tests passed with the real multipart parser. Starlette emitted one AnyIO deprecation warning.
 
 Codex ran Uvicorn locally and checked the root, health, Swagger UI, ReDoc and Videos OpenAPI registration. Live multipart requests with synthetic bytes verified distinct UUID filenames, exact file contents, the configured size boundary, rejection cleanup and a storage error without path disclosure. Codex checked Git exclusions and shut down the server. Temporary test files were removed.
+
+## Commit 05 - OpenCV video processing
+
+OpenAI Codex verified the installed OpenCV Headless and NumPy versions, integrated first-frame decoding, metadata extraction and duration checks into uploads, and added a UUID metadata endpoint. Codex implemented a context-managed BGR frame iterator with sampling, estimated timestamps and an RGB conversion helper.
+
+Codex replaced signature-only success fixtures with OpenCV-generated mp4v clips and used a free-space box to preserve the exact size boundary test. Tests cover invalid metadata, corrupted files, duration boundaries, cleanup and frame sampling. All 96 tests passed with one Starlette/AnyIO deprecation warning. The dependency check passed.
+
+Codex ran Uvicorn locally and verified Swagger registration, a multipart upload, byte preservation and matching metadata for a generated one-second video. Invalid signatures, truncated files and a 1.1-second clip under a one-second limit returned HTTP 400. Codex checked that rejections left the accepted file intact and confirmed the decoder diagnostics came from deliberately truncated inputs.

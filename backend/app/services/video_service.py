@@ -1,12 +1,32 @@
-from pathlib import PureWindowsPath
-from uuid import uuid4
+from pathlib import Path, PureWindowsPath
+from uuid import UUID, uuid4
 
 from fastapi import HTTPException, UploadFile
 
+from app.computer_vision.video_processor import InvalidVideo, extract_metadata
 from app.core.config import Settings
-from app.schemas.video import VideoUploadResponse
+from app.schemas.video import VideoMetadataResponse, VideoUploadResponse
 
 CHUNK_SIZE = 64 * 1024
+
+
+def read_metadata(path: Path, video_id: UUID, settings: Settings) -> VideoMetadataResponse:
+    try:
+        data = extract_metadata(path, settings.max_video_duration_seconds)
+        return VideoMetadataResponse(video_id=video_id, **data)
+    except FileNotFoundError:
+        raise HTTPException(404, "Video not found.") from None
+    except InvalidVideo as error:
+        raise HTTPException(400, str(error)) from None
+    except Exception:
+        raise HTTPException(500, "Unable to process the video.") from None
+
+
+def get_metadata(video_id: UUID, settings: Settings) -> VideoMetadataResponse:
+    path = settings.upload_dir / f"{video_id}.mp4"
+    if path.is_symlink():
+        raise HTTPException(404, "Video not found.")
+    return read_metadata(path, video_id, settings)
 
 
 def save_video(upload: UploadFile, settings: Settings) -> VideoUploadResponse:
@@ -42,13 +62,14 @@ def save_video(upload: UploadFile, settings: Settings) -> VideoUploadResponse:
                     raise HTTPException(413, f"Video exceeds {settings.max_video_size_mb} MB.")
                 destination.write(chunk)
                 chunk = source.read(CHUNK_SIZE)
+        metadata = read_metadata(path, video_id, settings)
+        return VideoUploadResponse(
+            video_id=video_id,
+            original_filename=name,
+            file_size_bytes=size,
+            content_type="video/mp4",
+            metadata=metadata.model_dump(exclude={"video_id", "file_size_bytes"}),
+        )
     except Exception:
         path.unlink(missing_ok=True)
         raise
-
-    return VideoUploadResponse(
-        video_id=video_id,
-        original_filename=name,
-        file_size_bytes=size,
-        content_type="video/mp4",
-    )

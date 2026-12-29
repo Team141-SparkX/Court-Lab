@@ -57,9 +57,9 @@ def test_copy_failure(clean_env, tmp_path, monkeypatch):
     assert not list(tmp_path.iterdir())
 
 
-def test_size_boundary(clean_env, tmp_path):
+def test_size_boundary(clean_env, tmp_path, limit_video):
     settings = Settings(upload_dir=tmp_path, max_video_size_mb=1)
-    data = HEADER.ljust(1024 * 1024, b"x")
+    data = limit_video
     result = video_service.save_video(make_upload(data), settings)
     path = tmp_path / f"{result.video_id}.mp4"
     assert path.read_bytes() == data
