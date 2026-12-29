@@ -33,6 +33,7 @@ coverage/
 *.temp
 
 # Backend video processing
+/backend/models/*.task
 /backend/uploads/
 /backend/outputs/
 /backend/analysis_outputs/

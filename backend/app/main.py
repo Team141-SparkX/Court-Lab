@@ -1,3 +1,5 @@
+from threading import BoundedSemaphore
+
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 
@@ -13,6 +15,7 @@ def create_app(settings: Settings) -> FastAPI:
         debug=settings.debug,
     )
     app.state.settings = settings
+    app.state.pose_slots = BoundedSemaphore(settings.max_concurrent_pose_analyses)
     app.include_router(videos_router, prefix="/api/v1")
     app.add_middleware(
         CORSMiddleware,

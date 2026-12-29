@@ -35,3 +35,15 @@ OpenAI Codex verified the installed OpenCV Headless and NumPy versions, integrat
 Codex replaced signature-only success fixtures with OpenCV-generated mp4v clips and used a free-space box to preserve the exact size boundary test. Tests cover invalid metadata, corrupted files, duration boundaries, cleanup and frame sampling. All 96 tests passed with one Starlette/AnyIO deprecation warning. The dependency check passed.
 
 Codex ran Uvicorn locally and verified Swagger registration, a multipart upload, byte preservation and matching metadata for a generated one-second video. Invalid signatures, truncated files and a 1.1-second clip under a one-second limit returned HTTP 400. Codex checked that rejections left the accepted file intact and confirmed the decoder diagnostics came from deliberately truncated inputs.
+
+## Commit 06 - MediaPipe pose detection
+
+The developer supplied and loaded the pretrained Lite model. Codex integrated the MediaPipe VIDEO API with CourtLab's RGB frame conversion and iterator, added a pose summary route and tests, and aligned the OpenCV pin with MediaPipe's installed contrib dependency. No packages were reinstalled.
+
+All 106 pytest cases passed, including real inference on a generated clip without a person. A separate test used simulated landmarks to check first-detection selection. Codex also verified real inference on a local uploaded video. Sampling every fifth frame produced 18 detections. The live HTTP endpoint reported detections on all 86 frames at step one and returned 33 landmarks for the first pose. The source bytes were unchanged. XNNPACK initialized and the repeated sparsity warnings remained visible. Landmark accuracy was not evaluated.
+
+## Commit 06B - Pose persistence and retrieval
+
+Codex extended the MediaPipe integration using the installed PoseLandmark enum for all 33 IDs and names. Codex implemented incremental JSON writing, atomic replacement, paginated retrieval, automatic sampling, bounded inference and a manual model setup script. The original 106 test cases were retained with response assertions updated for the extended schema. All 127 tests passed. The existing Starlette/AnyIO warning remained. Offline tests covered failed downloads, local model validation, startup without a working model, storage failures, concurrent requests and pagination.
+
+The setup command reused the existing model without downloading it. Codex ran live HTTP inference on the authorised 720 by 1280, 30 FPS clip with frame_step=1. All 86 processed frames had a detected pose. Codex compared each retrieved page to the saved JSON, verified all 2,838 landmark identifiers and names, checked finite numbers and increasing timestamps, and confirmed the source bytes were unchanged. This checks data handling and detection coverage. No independent accuracy study or custom training was performed.

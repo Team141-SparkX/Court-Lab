@@ -25,9 +25,15 @@ class Settings(BaseSettings):
     upload_dir: Path = Field(default=BACKEND_DIR / "uploads", exclude=True)
     max_video_duration_seconds: PositiveInt = 30
 
-    @field_validator("upload_dir")
+    pose_model_path: Path = Field(default=Path("models/pose_landmarker_lite.task"), exclude=True)
+
+    pose_output_dir: Path = Field(default=Path("outputs/poses"), exclude=True)
+    pose_target_fps: PositiveInt = Field(default=10, exclude=True)
+    max_concurrent_pose_analyses: PositiveInt = Field(default=1, exclude=True)
+
+    @field_validator("upload_dir", "pose_model_path", "pose_output_dir")
     @classmethod
-    def resolve_upload_dir(cls, value: Path) -> Path:
+    def resolve_backend_path(cls, value: Path) -> Path:
         return (BACKEND_DIR / value).resolve()
 
     @field_validator("frontend_url")
