@@ -1,0 +1,55 @@
+import re
+from ipaddress import ip_address
+from pathlib import Path
+from typing import Literal
+
+from pydantic import AnyHttpUrl, PositiveInt, field_validator, model_validator
+from pydantic_settings import BaseSettings, SettingsConfigDict
+
+ROOT_ENV = Path(__file__).resolve().parents[3] / ".env"
+DEV_ORIGINS = ("http://localhost:5173", "http://127.0.0.1:5173")
+
+
+class Settings(BaseSettings):
+    model_config = SettingsConfigDict(
+        env_file=ROOT_ENV, env_file_encoding="utf-8", env_ignore_empty=True, extra="ignore"
+    )
+
+    app_name: str = "CourtLab API"
+    app_env: Literal["development", "testing", "production"] = "development"
+    debug: bool = False
+    database_url: str = "sqlite:///./data/courtlab.db"
+    frontend_url: str = DEV_ORIGINS[0]
+    max_video_size_mb: PositiveInt = 50
+    max_video_duration_seconds: PositiveInt = 30
+
+    @field_validator("frontend_url")
+    @classmethod
+    def validate_origin(cls, value: str) -> str:
+        # Check the raw input before URL parsing can remove paths like /../.
+        if not re.fullmatch(r"https?://[^/\\?#@*%\s]+/?", value, re.IGNORECASE):
+            raise ValueError("Use an HTTP or HTTPS origin with no credentials or path")
+        return str(AnyHttpUrl(value)).rstrip("/")
+
+    @model_validator(mode="after")
+    def check_production_origin(self) -> "Settings":
+        if self.app_env == "production":
+            host = AnyHttpUrl(self.frontend_url).host.strip("[]").rstrip(".")
+            try:
+                address = ip_address(host)
+            except ValueError:
+                local = host == "localhost" or host.endswith(".localhost")
+            else:
+                if address.version == 6 and address.ipv4_mapped:
+                    address = address.ipv4_mapped
+                local = address.is_loopback or address.is_unspecified
+            if local:
+                raise ValueError("Production requires a non-local frontend origin")
+        return self
+
+    @property
+    def cors_origins(self) -> list[str]:
+        origins = [self.frontend_url]
+        if self.app_env == "development":
+            origins.extend(origin for origin in DEV_ORIGINS if origin != self.frontend_url)
+        return origins

@@ -6,6 +6,8 @@ env/
 __pycache__/
 *.py[cod]
 .pytest_cache/
+/backend/.pytest-tmp/
+/backend/.pytest-temp-*/
 .mypy_cache/
 .ruff_cache/
 .tox/
