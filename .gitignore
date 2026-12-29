@@ -1,0 +1,56 @@
+# Python environments and caches
+.venv/
+venv/
+env/
+.env/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.tox/
+.coverage
+.coverage.*
+coverage.xml
+htmlcov/
+coverage/
+
+# Local configuration
+.env
+.env.*
+!.env.example
+
+# SQLite databases, journals and temporary files
+*.db
+*.db-*
+*.sqlite
+*.sqlite-*
+*.sqlite3
+*.sqlite3-*
+*.tmp
+*.temp
+
+# Backend video processing
+/backend/uploads/
+/backend/outputs/
+/backend/analysis_outputs/
+/backend/tmp/
+/backend/temp/
+
+# Frontend dependencies and builds
+node_modules/
+/frontend/dist/
+/frontend/build/
+.vite/
+*.tsbuildinfo
+
+# Logs, editor settings and OS files
+logs/
+*.log
+.idea/
+.vscode/
+*.iml
+*.swp
+.DS_Store
+Thumbs.db
+Desktop.ini
