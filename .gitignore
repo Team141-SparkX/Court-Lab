@@ -60,3 +60,19 @@ Desktop.ini
 
 # Private local reference distributions
 /backend/reference_profiles/
+
+# Local offline data, features, diagnostics and model artifacts
+/ml/data/
+/ml/artifacts/
+/ml/**/*.avi
+/ml/**/*.mp4
+/ml/**/*.npy
+/ml/**/*.npz
+/ml/**/*.zip
+/ml/**/*.tar*
+/ml/**/*.onnx
+/ml/**/*.joblib
+/ml/**/*.pkl
+/ml/**/*.task
+/ml/**/*.part
+.ipynb_checkpoints/

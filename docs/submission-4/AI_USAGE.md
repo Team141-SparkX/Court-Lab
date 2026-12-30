@@ -83,3 +83,13 @@ Codex implemented the 20-rule engine, five API operations, per-hand storage and 
 Codex inspected the committed evaluation engine at 932331e and ran the 316-test baseline. It implemented the read-only reference catalog, comparison and aggregation logic, evidence gates, persistence, API and 69 additional tests. The full suite passed 385 tests with one pre-existing Starlette/AnyIO warning. The engineering choices and synthetic examples are described in [TECHNIQUE_SCORING.md](TECHNIQUE_SCORING.md).
 
 Codex verified live HTTP behaviour with the existing right-hand evaluation and an empty catalog. No real score was returned. A separate in-memory engineering exercise used an invented test profile and hypothetical recording conditions. Test profiles were confined to test code and temporary test storage. No dataset was downloaded, no real reference profile was generated and no coach or scientific validation was performed.
+
+## Commit 11 - Offline THETIS preparation
+
+Codex inspected the original paper, repository metadata, six RGB trees and indexed secondary research. It built a pinned 24-file metadata plan, a bounded downloader, AVI validation, cached pose processing, masked sequences, 44 stroke-independent features, participant splits and experimental profile generation. The Commit 10 evidence gate was extracted for shared use without changing thresholds.
+
+All 385 backend and 35 offline tests passed. A temporary blank AVI exercised the existing model and cache. A single real download probe failed with Windows socket error 10013. No THETIS video was processed, no real reference profile was generated and no model was trained. See [DATASET.md](DATASET.md) for permissions, sources, synthetic verification and unresolved work.
+
+## Commit 11B - Forehand-only dataset preparation
+
+Codex filtered the pinned THETIS metadata, identified three duplicate pairs, preserved the participant reservations and prepared masked sequences and binary expertise inputs. It ran the dry run and processed 16 existing forehands, generated training diagnostics and verified that incomplete data fails readiness. No bulk transfer, external upload, training, stroke classifier or change to scoring thresholds occurred. Hand estimates are unverified. No profile passed the evidence requirements. See [DATASET.md](DATASET.md).

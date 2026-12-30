@@ -126,6 +126,10 @@ The authorised right-handed example returned 17 neutral observations, two missin
 
 Recording conditions are declared by the caller. The legacy measurement schema has no independent algorithm version. Category weights, dispersion assumptions, reliability gates and coverage limits await coach review and independent testing. The catalog is read-only and assumes trusted local files. Concurrency protection is process-local.
 
+## Offline THETIS pilot
+
+[Dataset preparation](DATASET.md) is implemented for local research. The forehand-only MVP has no automatic stroke classification. Sixteen local forehands from the completed pilot are usable. Both local holdouts lack beginners. The remaining 311 unique recordings await download and validation. Future Random Forest labels describe participant expertise only and remain separate from scoring. Duration, FPS, landmark coverage and tracking artefacts may confound results. Mirroring and occlusion can mislead the experimental hand heuristic. No reviewed hand, view, framing or metric resolution evidence is available for real profiles. The research-use statement does not establish redistribution, publication, cloud transfer or commercial model rights. Group expertise does not certify a stroke. Simulated strokes without ball contact and variable viewpoints restrict comparisons. Identical bytes are detected, while re-encoded near duplicates require separate review.
+
 ## Planned MVP
 
 CourtLab will analyse recorded videos of one player performing tennis forehands. The plan is to use a pretrained pose estimation model to measure body movement and apply rules to those measurements to generate technique feedback. Other strokes, multi-player analysis and live video are outside the MVP scope.

@@ -40,6 +40,10 @@ def exclusion(rule, finding, ref, profile, policy):
         return "insufficient_player_diversity"
     if ref.reliability < rule.min_reliability:
         return "low_reference_reliability"
+    return measurement_exclusion(rule, finding, policy)
+
+
+def measurement_exclusion(rule, finding, policy):
     if min(finding.reliability, finding.phase_reliability, finding.measurement_reliability,
            finding.measurement_coverage) < rule.min_reliability:
         return "low_measurement_reliability"
