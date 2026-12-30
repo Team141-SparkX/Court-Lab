@@ -1,3 +1,4 @@
+import hashlib
 import json
 from pathlib import Path
 from tempfile import NamedTemporaryFile
@@ -119,7 +120,18 @@ def analyze_pose(video_id: UUID, settings: Settings, frame_step: int | None) -> 
         raise HTTPException(500, "Unable to process video poses.") from None
 
 
-def load_pose(video_id: UUID, settings: Settings) -> tuple[StoredPose, bytes]:
+def pose_signature(data: bytes):
+    return "courtlab-pose-" + hashlib.sha256(data).hexdigest()
+
+
+def current_signature(video_id, settings):
+    path = settings.pose_output_dir / f"{video_id}.json"
+    if path.is_symlink() or not path.is_file():
+        raise HTTPException(404, "Pose results not found.")
+    return pose_signature(path.read_bytes())
+
+
+def read_pose_bytes(video_id: UUID, settings: Settings) -> bytes:
     video = settings.upload_dir / f"{video_id}.mp4"
     path = settings.pose_output_dir / f"{video_id}.json"
     try:
@@ -127,7 +139,14 @@ def load_pose(video_id: UUID, settings: Settings) -> tuple[StoredPose, bytes]:
             raise HTTPException(404, "Video not found.")
         if path.is_symlink() or not path.is_file():
             raise HTTPException(404, "Pose results not found.")
-        data = path.read_bytes()
+        return path.read_bytes()
+    except OSError:
+        raise HTTPException(500, "Unable to read saved pose results.") from None
+
+
+def load_pose(video_id: UUID, settings: Settings) -> tuple[StoredPose, bytes]:
+    data = read_pose_bytes(video_id, settings)
+    try:
         stored = StoredPose.model_validate_json(data, strict=True)
         if stored.video_id != video_id:
             raise ValueError("Unexpected video ID")

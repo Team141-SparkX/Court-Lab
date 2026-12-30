@@ -55,3 +55,19 @@ Codex implemented an OpenCV body renderer, a JPEG preview endpoint and streamed 
 Codex verified imageio-ffmpeg 0.8.2 and FFmpeg 9.0.2 with libx264, corrected frame iterator unpacking and tested no-landmark rejection before creating output files. All 159 tests passed with one existing Starlette/AnyIO warning. Tests used synthetic landmark fixtures, real H.264 encoding and failure scenarios.
 
 For the authorised local clip, Codex generated a silent 720 by 1280 H.264 yuv420p MP4 at 30 FPS. All 86 frames had overlays from detected poses, with zero interpolated frames. Codex compared input bytes before and after, decoded the output, checked fast-start ordering and HTTP ranges, verified playback and seeking in headless Chromium, and inspected five JPEG previews. Overlapping and incomplete limbs were visible in some views. The exercise did not validate landmark or biomechanical accuracy.
+
+## Commit 08 - Approximate 2D movement measurements
+
+Codex implemented aspect-ratio-corrected pixel coordinates, joint angles, knee flexion, projected tilts and inclination, ankle spacing, and timestamp-based wrist motion from saved pose samples. Codex added configurable reliability checks, per-metric null reasons, projection warnings, statistical summaries, atomic JSON persistence and API retrieval with source fingerprint checks. Codex also created known-geometry fixtures and tests for sampling, missing values, corrupted data, stale results and failed writes.
+
+All 212 tests passed, including the previous 159 cases. One Starlette/AnyIO deprecation warning remained. Codex verified live HTTP generation, summary retrieval, pagination and original-index lookups on the authorised clip. All 86 stored pose frames were processed. Of 1,634 possible scalar values, 1,398 passed the checks. A second atan2-based computation agreed with all 294 available internal joint angles. This tests arithmetic only. It does not establish anatomical accuracy.
+
+Codex compared the upload, saved pose data and overlay bytes before and after processing. All were unchanged. No inference was repeated on this clip. Projected torso crossings appeared on frames 63 through 66. Frame 64 had unreliable left arm points and a short projected right forearm. Frame 85 had unreliable left arm points and insufficient projected ankle separation. The checks apply uniformly to all videos and frames. No stroke classification, scoring or coaching was added.
+
+## Commit 09 - Single-forehand phase detection
+
+Codex inspected the existing services and saved inputs and established a 212-test baseline. Codex implemented time-aware body-relative wrist signals, rule-based candidate ranking, phase and event estimates, reliability warnings, per-hand persistence and retrieval. Synthetic tests cover handedness, mirroring, scale, frame sampling, noise, tracking gaps, competing movements, truncated clips and storage errors. The complete suite passed 266 tests with one existing Starlette/AnyIO warning.
+
+Codex ran live HTTP analysis for both hands using stored data. Source hashes for the video, poses, measurements and overlay remained unchanged. No new inference was performed on the authorised clip. The overlay contact sheet supports right-handed play. The right-hand timeline was partial, with take-back at frames 1-34, forward swing at 34-45 and projected follow-through at 45-53. The motion estimate centred on frame 45 with a window of 42-48. The racket still trailed the wrist in the preview, and the arm continued wrapping after frame 53. The alternative left-hand run selected an earlier non-playing-arm burst. Neither run established stable preparation or recovery.
+
+Codex inspected generated trajectory, speed and timeline plots and key frame previews, investigated an onset error on truncated synthetic data and documented the heuristic limitations. No exact impact, stroke classification or independently validated accuracy is claimed. Local diagnostics are excluded from Git.

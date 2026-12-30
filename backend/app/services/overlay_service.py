@@ -1,4 +1,3 @@
-import hashlib
 from contextlib import contextmanager
 from math import isclose
 from pathlib import Path
@@ -15,19 +14,8 @@ from app.computer_vision.skeleton_renderer import match_frame, reliable_points, 
 from app.computer_vision.video_processor import iter_frames
 from app.core.config import Settings
 from app.schemas.overlay import OverlaySummary
-from app.services.pose_service import load_pose
+from app.services.pose_service import current_signature, load_pose, pose_signature
 from app.services.video_service import get_metadata
-
-
-def pose_signature(data: bytes):
-    return "courtlab-pose-" + hashlib.sha256(data).hexdigest()
-
-
-def current_signature(video_id, settings):
-    path = settings.pose_output_dir / f"{video_id}.json"
-    if path.is_symlink() or not path.is_file():
-        raise HTTPException(404, "Pose results not found.")
-    return pose_signature(path.read_bytes())
 
 
 def source_data(video_id, settings):

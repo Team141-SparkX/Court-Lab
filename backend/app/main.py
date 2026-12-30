@@ -16,6 +16,8 @@ def create_app(settings: Settings) -> FastAPI:
     )
     app.state.settings = settings
     app.state.pose_slots = BoundedSemaphore(settings.max_concurrent_pose_analyses)
+    app.state.phase_lock = Lock()
+    app.state.phase_jobs = set()
     app.state.overlay_lock = Lock()
     app.state.overlay_jobs = set()
     app.include_router(videos_router, prefix="/api/v1")

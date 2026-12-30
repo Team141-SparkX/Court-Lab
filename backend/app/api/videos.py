@@ -3,10 +3,14 @@ from uuid import UUID
 from fastapi import APIRouter, File, HTTPException, Path, Query, Request, Response, UploadFile
 from fastapi.responses import FileResponse
 
+from app.schemas.measurement import MeasurementPage, MeasurementSummary
 from app.schemas.overlay import OverlaySummary
+from app.schemas.phase import Hand, KeyFrameResponse, PhaseRequest, PhaseResult
 from app.schemas.pose import PosePage, PoseSummary
 from app.schemas.video import VideoMetadataResponse, VideoUploadResponse
+from app.services.measurement_service import generate_measurements, read_measurements
 from app.services.overlay_service import generate_overlay, overlay_file, preview
+from app.services.phase_service import generate_phases, read_phases
 from app.services.pose_service import analyze_pose, get_landmarks
 from app.services.video_service import get_metadata, save_video
 
@@ -168,3 +172,103 @@ def play_overlay(video_id: UUID, request: Request, download: bool = False):
         content_disposition_type="attachment" if download else "inline",
         headers={"Cache-Control": "private, no-store"},
     )
+
+
+MEASUREMENT_ERRORS = {
+    404: {"description": "Video, pose data or requested result unavailable"},
+    409: {"description": "Pose results changed. Recalculate measurements."},
+    500: {"description": "Invalid data or measurement processing failure"},
+}
+
+
+@router.post(
+    "/{video_id}/measurements",
+    summary="Calculate approximate 2D image-plane measurements",
+    responses=MEASUREMENT_ERRORS,
+)
+def calculate_measurements(video_id: UUID, request: Request) -> MeasurementSummary:
+    """Measure stored pose frames only. Coverage describes available values, not accuracy."""
+    return generate_measurements(video_id, request.app.state.settings)
+
+
+@router.get(
+    "/{video_id}/measurements",
+    summary="Read saved 2D movement statistics",
+    responses=MEASUREMENT_ERRORS,
+)
+def measurement_summary(video_id: UUID, request: Request) -> MeasurementSummary:
+    """Return saved statistics, units and reliability settings without recalculation."""
+    return read_measurements(video_id, request.app.state.settings).summary
+
+
+@router.get(
+    "/{video_id}/measurements/frames",
+    summary="Read approximate 2D measurements by page or original frame index",
+    responses=MEASUREMENT_ERRORS,
+)
+def measurement_frames(
+    video_id: UUID,
+    request: Request,
+    offset: int = Query(0, ge=0),
+    limit: int = Query(10, ge=1, le=100),
+    frame_index: int | None = Query(None, ge=0),
+) -> MeasurementPage:
+    """Offset counts processed records. An exact frame_index overrides pagination.
+
+    Unsampled indices return an empty list. Null values have per-metric reason codes.
+    """
+    frames = read_measurements(video_id, request.app.state.settings).frames
+    if frame_index is not None:
+        offset = next((i for i, f in enumerate(frames) if f.frame_index == frame_index), len(frames))
+        limit = 1
+    return MeasurementPage(
+        video_id=video_id, total_processed_frames=len(frames), offset=offset, limit=limit,
+        frames=frames[offset:offset + limit],
+    )
+
+
+PHASE_ERRORS = {
+    404: {"description": "Video, input analysis or requested phase result missing"},
+    409: {"description": "Stale data or handedness selection required"},
+    500: {"description": "Invalid saved data or phase processing failed"},
+}
+
+
+@router.post(
+    "/{video_id}/phases",
+    summary="Estimate movement phases for one intended forehand",
+    responses={**PHASE_ERRORS, 429: {"description": "Analysis already running for this video"}},
+)
+def calculate_phases(video_id: UUID, body: PhaseRequest, request: Request) -> PhaseResult:
+    """Supply anatomical handedness. Uses saved pose and measurement samples only.
+
+    Contact is a motion-based estimate. Reliability describes heuristic support.
+    Ambiguous, insufficient-data and no-swing outcomes return HTTP 200.
+    """
+    state = request.app.state
+    with state.phase_lock:
+        if video_id in state.phase_jobs:
+            raise HTTPException(429, "Phase detection is already running for this video.")
+        state.phase_jobs.add(video_id)
+    try:
+        return generate_phases(video_id, state.settings, body.handedness)
+    finally:
+        with state.phase_lock:
+            state.phase_jobs.remove(video_id)
+
+
+@router.get("/{video_id}/phases", summary="Read the saved forehand timeline", responses=PHASE_ERRORS)
+def phase_timeline(video_id: UUID, request: Request, handedness: Hand | None = None) -> PhaseResult:
+    """Select handedness if both results exist. Times are original sample milliseconds."""
+    return read_phases(video_id, request.app.state.settings, handedness)
+
+
+@router.get(
+    "/{video_id}/phases/keyframes", summary="Read saved forehand key frames", responses=PHASE_ERRORS
+)
+def phase_keyframes(
+    video_id: UUID, request: Request, handedness: Hand | None = None
+) -> KeyFrameResponse:
+    """Return supported landmarks in time. Missing events are null."""
+    result = read_phases(video_id, request.app.state.settings, handedness)
+    return KeyFrameResponse.model_validate(result, from_attributes=True)

@@ -36,13 +36,32 @@ class Settings(BaseSettings):
     overlay_interpolation_enabled: bool = Field(default=True, exclude=True)
     max_concurrent_overlay_jobs: PositiveInt = Field(default=1, exclude=True)
 
-    @field_validator("upload_dir", "pose_model_path", "pose_output_dir", "overlay_output_dir")
+    measurement_output_dir: Path = Field(default=Path("outputs/measurements"), exclude=True)
+    measurement_min_visibility: float = Field(default=0.6, ge=0, le=1, exclude=True)
+    measurement_min_separation_ratio: float = Field(default=0.025, gt=0, le=1, exclude=True)
+    measurement_max_wrist_gap_ms: PositiveInt = Field(default=200, exclude=True)
+
+    phase_output_dir: Path = Field(default=Path("outputs/phases"), exclude=True)
+    phase_smoothing_ms: PositiveInt = Field(default=65, le=500, exclude=True)
+    phase_max_gap_ms: PositiveInt = Field(default=150, le=300, exclude=True)
+    phase_min_speed: float = Field(default=1.8, gt=0, allow_inf_nan=False, exclude=True)
+    phase_min_amplitude: float = Field(default=0.65, gt=0, allow_inf_nan=False, exclude=True)
+    phase_min_sustain_ms: PositiveInt = Field(default=75, exclude=True)
+    phase_stable_ms: PositiveInt = Field(default=120, exclude=True)
+    phase_competition_ratio: float = Field(default=0.78, gt=0, le=1, exclude=True)
+
+    @field_validator(
+        "upload_dir", "pose_model_path", "pose_output_dir", "overlay_output_dir",
+        "measurement_output_dir", "phase_output_dir",
+    )
     @classmethod
     def resolve_backend_path(cls, value: Path) -> Path:
         return (BACKEND_DIR / value).resolve()
 
     @model_validator(mode="after")
     def separate_outputs(self) -> "Settings":
+        if self.measurement_output_dir == self.pose_output_dir:
+            raise ValueError("Measurement storage must be separate from poses")
         if self.overlay_output_dir == self.upload_dir:
             raise ValueError("Overlay storage must be separate from uploads")
         return self
