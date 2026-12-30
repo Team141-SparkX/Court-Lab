@@ -3,6 +3,7 @@ from threading import BoundedSemaphore, Lock
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 
+from app.api.evaluation import router as evaluation_router
 from app.api.videos import router as videos_router
 from app.core.config import Settings
 
@@ -16,6 +17,9 @@ def create_app(settings: Settings) -> FastAPI:
     )
     app.state.settings = settings
     app.state.pose_slots = BoundedSemaphore(settings.max_concurrent_pose_analyses)
+    app.state.evaluation_lock = Lock()
+    app.state.evaluation_jobs = set()
+    app.include_router(evaluation_router, prefix="/api/v1")
     app.state.phase_lock = Lock()
     app.state.phase_jobs = set()
     app.state.overlay_lock = Lock()

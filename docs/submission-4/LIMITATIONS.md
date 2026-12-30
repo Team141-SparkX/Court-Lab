@@ -114,6 +114,12 @@ Reliability ranges from 0 to 1 and expresses heuristic evidence strength. The ba
 
 HTTP 200 includes detected (all five intervals), partial (some supported), ambiguous (competing candidates), no_swing_detected (no qualifying burst) and insufficient_data (inadequate or interrupted evidence). No selected swing yields no event estimates. Validation requires independently labelled clips across players, hands, views, frame rates and missing-data conditions. Compare event timing and boundary errors against human annotations before relying on estimates.
 
+## Phase-specific technique evaluation
+
+[The evaluation engine](TECHNIQUE_EVALUATION.md) describes projected motion in saved phases. The 20 rules use provisional engineering gates. Reliability expresses support for an observation. No clinical, coaching or performance threshold has been validated. Missing preparation and recovery cannot establish a player fault. Contact and peak timing share wrist data, while projected follow-through can end before the arm finishes moving.
+
+The authorised right-handed example returned 17 neutral observations, two missing-phase results and one withheld acceleration estimate. Fingerprints cover the saved analysis chain. The MP4 is checked by UUID and presence only. Concurrent generation protection is local to one app process. Diagnostics are local verification artifacts.
+
 ## Planned MVP
 
 CourtLab will analyse recorded videos of one player performing tennis forehands. The plan is to use a pretrained pose estimation model to measure body movement and apply rules to those measurements to generate technique feedback. Other strokes, multi-player analysis and live video are outside the MVP scope.

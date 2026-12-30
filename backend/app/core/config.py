@@ -41,6 +41,13 @@ class Settings(BaseSettings):
     measurement_min_separation_ratio: float = Field(default=0.025, gt=0, le=1, exclude=True)
     measurement_max_wrist_gap_ms: PositiveInt = Field(default=200, exclude=True)
 
+    evaluation_output_dir: Path = Field(default=Path("outputs/evaluations"), exclude=True)
+    evaluation_min_coverage: float = Field(default=0.6, ge=0, le=1, exclude=True)
+    evaluation_min_frames: int = Field(default=3, ge=3, exclude=True)
+    evaluation_min_duration_ms: PositiveInt = Field(default=80, exclude=True)
+    evaluation_min_phase_reliability: float = Field(default=0.35, ge=0, le=1, exclude=True)
+    evaluation_max_interpolation: float = Field(default=0.2, ge=0, le=1, exclude=True)
+    evaluation_angle_tolerance: float = Field(default=3, ge=0, allow_inf_nan=False, exclude=True)
     phase_output_dir: Path = Field(default=Path("outputs/phases"), exclude=True)
     phase_smoothing_ms: PositiveInt = Field(default=65, le=500, exclude=True)
     phase_max_gap_ms: PositiveInt = Field(default=150, le=300, exclude=True)
@@ -52,7 +59,7 @@ class Settings(BaseSettings):
 
     @field_validator(
         "upload_dir", "pose_model_path", "pose_output_dir", "overlay_output_dir",
-        "measurement_output_dir", "phase_output_dir",
+        "measurement_output_dir", "phase_output_dir", "evaluation_output_dir",
     )
     @classmethod
     def resolve_backend_path(cls, value: Path) -> Path:
@@ -60,6 +67,9 @@ class Settings(BaseSettings):
 
     @model_validator(mode="after")
     def separate_outputs(self) -> "Settings":
+        if self.evaluation_output_dir in (self.phase_output_dir, self.pose_output_dir,
+                                           self.measurement_output_dir, self.upload_dir, self.overlay_output_dir):
+            raise ValueError("Evaluation storage must be separate from inputs")
         if self.measurement_output_dir == self.pose_output_dir:
             raise ValueError("Measurement storage must be separate from poses")
         if self.overlay_output_dir == self.upload_dir:

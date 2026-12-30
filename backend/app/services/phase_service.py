@@ -87,19 +87,24 @@ def generate_phases(video_id: UUID, settings: Settings, hand: Hand) -> PhaseResu
 def read_phases(video_id: UUID, settings: Settings, hand: Hand | None) -> PhaseResult:
     with phase_errors():
         _, _, pose_id, measurement_id = inputs(video_id, settings)
-        folder = folder_for(video_id, settings)
-        choices = [side for side in ("right", "left") if hand in (None, side)
-                   and (folder / f"{side}.json").is_file()]
-        if not choices:
-            raise HTTPException(404, "Phase results not found.")
-        if len(choices) > 1:
-            raise HTTPException(409, "Choose handedness=left or handedness=right.")
-        path = folder / f"{choices[0]}.json"
-        if path.is_symlink():
-            raise ValueError("Invalid result file")
-        result = PhaseResult.model_validate_json(path.read_bytes(), strict=True)
-        if result.video_id != video_id or result.handedness != choices[0]:
+        side, data = phase_bytes(video_id, settings, hand)
+        result = PhaseResult.model_validate_json(data, strict=True)
+        if result.video_id != video_id or result.handedness != side:
             raise ValueError("Invalid saved result identity")
         if result.source_pose != pose_id or result.source_measurement != measurement_id:
             raise HTTPException(409, "Source data changed. Refresh measurements and phases.")
         return result
+
+
+def phase_bytes(video_id, settings, hand):
+    folder = folder_for(video_id, settings)
+    choices = [side for side in ("right", "left") if hand in (None, side)
+               and (folder / f"{side}.json").is_file()]
+    if not choices:
+        raise HTTPException(404, "Phase results not found.")
+    if len(choices) > 1:
+        raise HTTPException(409, "Choose handedness=left or handedness=right.")
+    path = folder / f"{choices[0]}.json"
+    if path.is_symlink():
+        raise ValueError("Invalid result file")
+    return choices[0], path.read_bytes()
