@@ -27,6 +27,10 @@ class Settings(BaseSettings):
     upload_dir: Path = Field(default=BACKEND_DIR / "uploads", exclude=True)
     max_video_duration_seconds: PositiveInt = 30
 
+    analysis_output_dir: Path = Field(default=Path("outputs/analysis"), exclude=True)
+    ml_enabled: bool = Field(default=False, exclude=True)
+    ml_model_path: Path = Field(default=Path("../ml/artifacts/models/forehand_classifier.joblib"), exclude=True)
+
     pose_model_path: Path = Field(default=Path("models/pose_landmarker_lite.task"), exclude=True)
 
     pose_output_dir: Path = Field(default=Path("outputs/poses"), exclude=True)
@@ -66,7 +70,7 @@ class Settings(BaseSettings):
     @field_validator(
         "upload_dir", "pose_model_path", "pose_output_dir", "overlay_output_dir",
         "measurement_output_dir", "phase_output_dir", "evaluation_output_dir", "score_output_dir",
-        "reference_profile_dir",
+        "reference_profile_dir", "analysis_output_dir", "ml_model_path",
     )
     @classmethod
     def resolve_backend_path(cls, value: Path) -> Path:
@@ -76,6 +80,8 @@ class Settings(BaseSettings):
     def separate_outputs(self) -> "Settings":
         sources = (self.upload_dir, self.measurement_output_dir, self.pose_output_dir,
                    self.phase_output_dir, self.overlay_output_dir, self.evaluation_output_dir)
+        if self.analysis_output_dir in (*sources, self.score_output_dir, self.reference_profile_dir):
+            raise ValueError("Keep combined analysis separate from its inputs")
         if (self.score_output_dir in sources or self.reference_profile_dir in sources
                 or self.score_output_dir == self.reference_profile_dir):
             raise ValueError("Scoring storage must be separate from reference and analysis inputs")

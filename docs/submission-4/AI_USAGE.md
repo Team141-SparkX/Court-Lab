@@ -97,3 +97,7 @@ Codex filtered the pinned THETIS metadata, identified three duplicate pairs, pre
 ## Commit 12 - Offline classification experiment
 
 Codex implemented read-only development validation, grouped tuning, experimental export and a separate final evaluation command. It checked training and validation against local source features, inspected frozen test metadata and headers, generated distribution charts and calculated the majority reference directly. Package installation was blocked by Windows socket error 10013. No learned results, model export, held-out feature analysis or test performance are claimed. See [MODEL_TRAINING.md](MODEL_TRAINING.md).
+
+## Commit 13 - Automated backend MVP
+
+Codex connected existing analysis services, implemented rule-based feedback, optional local inference, result caching and API tests, and documented the frontend workflow. It verified the authorised recording via a fresh local upload, checked feature parity on one training example and read the existing final metrics. No classifier retraining or new held-out evaluation occurred. HTTP range playback and frame seeking were checked. Browser automation did not return a playback result.

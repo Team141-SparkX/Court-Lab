@@ -128,7 +128,7 @@ Recording conditions are declared by the caller. The legacy measurement schema h
 
 ## Offline THETIS pilot
 
-[Dataset preparation](DATASET.md) is implemented for local research. The forehand-only MVP has no automatic stroke classification. The frozen set now has 327 usable forehands. Each holdout contains only nine players. [Offline classification](MODEL_TRAINING.md) targets participant expertise independently of scoring. Model fitting and external validation remain pending. Repeated clips are statistically dependent and uncalibrated outputs cannot grade technique. Duration, FPS, landmark coverage and tracking artefacts may confound results. Mirroring and occlusion can mislead the experimental hand heuristic. No reviewed hand, view, framing or metric resolution evidence is available for real profiles. The research-use statement does not establish redistribution, publication, cloud transfer or commercial model rights. Group expertise does not certify a stroke. Simulated strokes without ball contact and variable viewpoints restrict comparisons. Identical bytes are detected, while re-encoded near duplicates require separate review.
+[Dataset preparation](DATASET.md) is implemented for local research. The forehand-only MVP has no automatic stroke classification. The frozen set now has 327 usable forehands. Each holdout contains only nine players. [Offline classification](MODEL_TRAINING.md) targets participant expertise independently of scoring. The local linear SVC is fitted. Independent external validation remains pending. Repeated clips are statistically dependent and uncalibrated outputs cannot grade technique. Duration, FPS, landmark coverage and tracking artefacts may confound results. Mirroring and occlusion can mislead the experimental hand heuristic. No reviewed hand, view, framing or metric resolution evidence is available for real profiles. The research-use statement does not establish redistribution, publication, cloud transfer or commercial model rights. Group expertise does not certify a stroke. Simulated strokes without ball contact and variable viewpoints restrict comparisons. Identical bytes are detected, while re-encoded near duplicates require separate review.
 
 ## Planned MVP
 
@@ -136,7 +136,7 @@ CourtLab will analyse recorded videos of one player performing tennis forehands.
 
 ## Technical limitations
 
-Stroke classification, technique scores and personalised coaching recommendations are not implemented. Systematic evaluation across recording conditions and independent accuracy testing remain pending.
+Automatic stroke classification is outside the MVP. Personalised observations and optional practice ideas are descriptive. Similarity scores require compatible reference evidence. Systematic evaluation across recording conditions and independent accuracy testing remain pending.
 
 ## Sample data
 
@@ -145,3 +145,7 @@ No sample footage is included in this milestone. Record the source, permission t
 ## Simulated integrations
 
 No integrations are simulated in this milestone. Document any future simulations and explain how their behaviour differs from the intended integration.
+
+## Automated MVP workflow
+
+The [backend](BACKEND.md) supports a single local worker and one intended forehand per recording. Interrupted jobs require retry. Camera angle, occlusion, framing and estimated phases affect descriptive outputs. The seven optional practice activities are general observation exercises. No diagnosis or validated technique correction is provided. The classifier has limited generalisation and remains disabled by default. Reference similarity needs a compatible real profile. Original MP4 playback depends on browser codec support.
