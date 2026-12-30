@@ -6,6 +6,8 @@ from typing import Literal
 from pydantic import AnyHttpUrl, Field, PositiveInt, field_validator, model_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
+from app.schemas.scoring import Policy as ScoringPolicy
+
 BACKEND_DIR = Path(__file__).resolve().parents[2]
 ROOT_ENV = BACKEND_DIR.parent / ".env"
 DEV_ORIGINS = ("http://localhost:5173", "http://127.0.0.1:5173")
@@ -41,6 +43,10 @@ class Settings(BaseSettings):
     measurement_min_separation_ratio: float = Field(default=0.025, gt=0, le=1, exclude=True)
     measurement_max_wrist_gap_ms: PositiveInt = Field(default=200, exclude=True)
 
+    reference_profile_dir: Path = Field(default=Path("reference_profiles"), exclude=True)
+    score_output_dir: Path = Field(default=Path("outputs/scores"), exclude=True)
+    scoring_policy: ScoringPolicy = Field(default_factory=ScoringPolicy, exclude=True)
+
     evaluation_output_dir: Path = Field(default=Path("outputs/evaluations"), exclude=True)
     evaluation_min_coverage: float = Field(default=0.6, ge=0, le=1, exclude=True)
     evaluation_min_frames: int = Field(default=3, ge=3, exclude=True)
@@ -59,7 +65,8 @@ class Settings(BaseSettings):
 
     @field_validator(
         "upload_dir", "pose_model_path", "pose_output_dir", "overlay_output_dir",
-        "measurement_output_dir", "phase_output_dir", "evaluation_output_dir",
+        "measurement_output_dir", "phase_output_dir", "evaluation_output_dir", "score_output_dir",
+        "reference_profile_dir",
     )
     @classmethod
     def resolve_backend_path(cls, value: Path) -> Path:
@@ -67,6 +74,11 @@ class Settings(BaseSettings):
 
     @model_validator(mode="after")
     def separate_outputs(self) -> "Settings":
+        sources = (self.upload_dir, self.measurement_output_dir, self.pose_output_dir,
+                   self.phase_output_dir, self.overlay_output_dir, self.evaluation_output_dir)
+        if (self.score_output_dir in sources or self.reference_profile_dir in sources
+                or self.score_output_dir == self.reference_profile_dir):
+            raise ValueError("Scoring storage must be separate from reference and analysis inputs")
         if self.evaluation_output_dir in (self.phase_output_dir, self.pose_output_dir,
                                            self.measurement_output_dir, self.upload_dir, self.overlay_output_dir):
             raise ValueError("Evaluation storage must be separate from inputs")

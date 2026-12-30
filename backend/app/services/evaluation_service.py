@@ -88,6 +88,10 @@ def generate(video_id: UUID, settings: Settings, hand: Hand | None) -> Evaluatio
 
 
 def read(video_id: UUID, settings: Settings, hand: Hand | None) -> Evaluation:
+    return read_snapshot(video_id, settings, hand)[0]
+
+
+def read_snapshot(video_id: UUID, settings: Settings, hand: Hand | None) -> tuple[Evaluation, str]:
     with storage_errors():
         choices = [s for s in ("left", "right") if hand in (None, s)
                    and location(video_id, settings, s).is_file()]
@@ -96,7 +100,8 @@ def read(video_id: UUID, settings: Settings, hand: Hand | None) -> Evaluation:
         if len(choices) > 1:
             raise HTTPException(409, "Choose handedness=left or handedness=right.")
         side = choices[0]
-        result = Evaluation.model_validate_json(location(video_id, settings, side).read_bytes(), strict=True)
+        data = location(video_id, settings, side).read_bytes()
+        result = Evaluation.model_validate_json(data, strict=True)
         if result.video_id != video_id or result.handedness != side:
             raise ValueError("Unexpected evaluation identity")
         identities = snapshot(video_id, settings, side)[2]
@@ -107,4 +112,4 @@ def read(video_id: UUID, settings: Settings, hand: Hand | None) -> Evaluation:
             raise HTTPException(409, "Stale evaluation. Generate a new evaluation.")
         if [r.rule_id for r in result.results] != list(rules.BY_ID):
             raise ValueError("Unexpected rule list")
-        return result
+        return result, sha256(data).hexdigest()

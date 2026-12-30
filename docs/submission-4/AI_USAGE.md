@@ -77,3 +77,9 @@ Codex inspected generated trajectory, speed and timeline plots and key frame pre
 Codex reviewed existing measurement and phase contracts and checked the 266-test baseline. It reviewed published material linked in [TECHNIQUE_EVALUATION.md](TECHNIQUE_EVALUATION.md), including the closed-stance knee study abstract, and proposed descriptive rules and provisional engineering safeguards. No third-party classifier was integrated.
 
 Codex implemented the 20-rule engine, five API operations, per-hand storage and 50 additional tests. The full backend suite passed 316 tests with one existing Starlette/AnyIO deprecation warning. Codex ran live HTTP requests against the authorised saved right-hand analysis, generated local plots and inspected the combined overview. No pose inference, measurement generation or phase detection was repeated on that recording. The result was partial with 17 neutral observations. This exercise establishes regression behaviour only.
+
+## Commit 10 - Reference Similarity Score
+
+Codex inspected the committed evaluation engine at 932331e and ran the 316-test baseline. It implemented the read-only reference catalog, comparison and aggregation logic, evidence gates, persistence, API and 69 additional tests. The full suite passed 385 tests with one pre-existing Starlette/AnyIO warning. The engineering choices and synthetic examples are described in [TECHNIQUE_SCORING.md](TECHNIQUE_SCORING.md).
+
+Codex verified live HTTP behaviour with the existing right-hand evaluation and an empty catalog. No real score was returned. A separate in-memory engineering exercise used an invented test profile and hypothetical recording conditions. Test profiles were confined to test code and temporary test storage. No dataset was downloaded, no real reference profile was generated and no coach or scientific validation was performed.

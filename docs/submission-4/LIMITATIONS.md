@@ -120,6 +120,12 @@ HTTP 200 includes detected (all five intervals), partial (some supported), ambig
 
 The authorised right-handed example returned 17 neutral observations, two missing-phase results and one withheld acceleration estimate. Fingerprints cover the saved analysis chain. The MP4 is checked by UUID and presence only. Concurrent generation protection is local to one app process. Diagnostics are local verification artifacts.
 
+## Reference Similarity Score
+
+[Commit 10](TECHNIQUE_SCORING.md) compares saved projected measurements only when an explicit compatible reference exists. No real profiles are installed. Without a selection the API returns reference_required and null overall similarity. The isolated synthetic example has no coaching or performance meaning.
+
+Recording conditions are declared by the caller. The legacy measurement schema has no independent algorithm version. Category weights, dispersion assumptions, reliability gates and coverage limits await coach review and independent testing. The catalog is read-only and assumes trusted local files. Concurrency protection is process-local.
+
 ## Planned MVP
 
 CourtLab will analyse recorded videos of one player performing tennis forehands. The plan is to use a pretrained pose estimation model to measure body movement and apply rules to those measurements to generate technique feedback. Other strokes, multi-player analysis and live video are outside the MVP scope.
