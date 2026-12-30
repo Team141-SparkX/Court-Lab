@@ -6,6 +6,8 @@ env/
 __pycache__/
 *.py[cod]
 .pytest_cache/
+/backend/.pytest-tmp/
+/backend/.pytest-temp-*/
 .mypy_cache/
 .ruff_cache/
 .tox/
@@ -31,6 +33,7 @@ coverage/
 *.temp
 
 # Backend video processing
+/backend/models/*.task
 /backend/uploads/
 /backend/outputs/
 /backend/analysis_outputs/
@@ -54,3 +57,22 @@ logs/
 .DS_Store
 Thumbs.db
 Desktop.ini
+
+# Private local reference distributions
+/backend/reference_profiles/
+
+# Local offline data, features, diagnostics and model artifacts
+/ml/data/
+/ml/artifacts/
+/ml/**/*.avi
+/ml/**/*.mp4
+/ml/**/*.npy
+/ml/**/*.npz
+/ml/**/*.zip
+/ml/**/*.tar*
+/ml/**/*.onnx
+/ml/**/*.joblib
+/ml/**/*.pkl
+/ml/**/*.task
+/ml/**/*.part
+.ipynb_checkpoints/

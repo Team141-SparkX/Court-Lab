@@ -1,0 +1,10 @@
+fastapi==0.128.8
+uvicorn[standard]==0.40.0
+pytest==9.0.2
+httpx==0.28.1
+pydantic-settings==2.16.4
+python-multipart==0.0.37
+opencv-contrib-python==5.1.0.95
+numpy==2.6.0
+mediapipe==1.5.0
+imageio-ffmpeg==0.8.2
