@@ -4,7 +4,7 @@ The MVP analyses forehands only. Automatic stroke classification is outside scop
 
 ## Windows PowerShell
 
-Run from the repository root with the existing Python 3.12 environment and backend/models/pose_landmarker_lite.task. The dependency file references the pinned backend stack. No extra training packages are required. For a fresh machine without the virtual environment only, run `py -3.12 -m venv backend\.venv` followed by `& .\backend\.venv\Scripts\python.exe -m pip install -r .\ml\requirements.txt`. Supply the existing compatible model separately.
+Run from the repository root with the existing Python 3.12 environment and backend/models/pose_landmarker_lite.task. The dependency file references the pinned backend stack. Dataset preparation needs only the backend stack. For model experiments use the Commit 12 instructions below. For a fresh machine without the virtual environment only, run `py -3.12 -m venv backend\.venv` followed by `& .\backend\.venv\Scripts\python.exe -m pip install -r .\ml\requirements.txt`. Supply the existing compatible model separately.
 
 ```powershell
 Set-Location .\ml
@@ -36,7 +36,7 @@ Under data/processed/forehand, feature_names.json orders X columns and class_map
 
 Under artifacts/reports/forehand, plan.json describes the full selection and reservations. quality.json describes actual splits, training feature statistics and failures. recordings.json includes visibility, FPS, usability, hand evidence and independent exclusions. coverage.png and four possible skeleton sheets use training recordings only. references.json is the current experimental profile inventory. Use checksums from data/manifests/forehand_validated.json for the review format below.
 
-Future Random Forest work will compare participant expertise groups on unseen people. Group membership cannot grade a swing or change biomechanical scoring. To omit recording-condition indicators, apply courtlab_data.arrays.columns(["duration_s", "coverage"]) to X columns consistently. Decide exclusions and fit any imputation using training data only. Use validation for model comparison and reserve test for one final evaluation. No estimator is fitted here.
+The separate training package compares participant expertise groups on unseen people. Group membership cannot grade a swing or change biomechanical scoring. To omit recording-condition indicators, apply courtlab_data.arrays.columns(["duration_s", "coverage"]) to X columns consistently. Decide exclusions and fit any imputation using training data only. Use validation for model comparison and reserve test for one final evaluation. No estimator is fitted here.
 
 ## Legacy pilot
 
@@ -102,3 +102,29 @@ For confirmed reviews set confirmed to true and choose left or right, side/front
 ## Future Colab preparation
 
 Keep the checkout layout and use a compatible Python environment. Confirm data rights for cloud processing first. Only transfer authorised private files and retain the same split manifest and feature schema. Load NPZ with allow_pickle=False. Stack xy arrays only for records marked usable in the index. Preserve mask, confidence and interpolated separately. Select features exclusively through feature_schema.json. Never feed identity, labels or partition metadata to the estimator. Use training participants only for future imputation or scaling and keep the test partition sealed. No Colab run or model training was performed.
+
+## Commit 12 offline training
+
+Read [the research protocol](../docs/submission-4/MODEL_TRAINING.md) first. Use the existing local frozen dataset. Do not run download or process to reproduce this experiment. Start at the repository root in Windows PowerShell.
+
+```powershell
+Set-Location .\ml
+$python = '..\backend\.venv\Scripts\python.exe'
+& $python -m pip install --only-binary=:all: -r requirements-training.txt
+& $python -m pip check
+& $python -c "import numpy, scipy, sklearn, joblib, matplotlib; from courtlab_training.inference import versions; print(versions())"
+& $python -m pytest -q -p no:cacheprovider --basetemp="artifacts/tests-$([guid]::NewGuid())"
+& $python -m courtlab_training inspect
+& $python -m courtlab_training train --quick
+& $python -m courtlab_training train --seed 2026
+& $python -m courtlab_training verify
+Get-Content -Raw .\artifacts\training_reports\validation.md
+```
+
+Stop on errors. The quick run writes smoke results only. Full training saves the validated training-only fit, with its imputer and any scaler. Check the confusion matrices, player counts, subgroup results, importance uncertainty and condition-only comparisons before deciding whether to evaluate. Predictions use courtlab_training.inference.predict(values, names) with one original 44-element vector and its exact ordered names. Only use trusted local artifacts. A predicted expertise category has no role in technique scoring.
+
+**Reserved for a later decision after validation review.** This command consumes the held-out partition once and records the result.
+
+```powershell
+& $python -m courtlab_training evaluate --confirm-final
+```

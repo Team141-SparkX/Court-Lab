@@ -93,3 +93,7 @@ All 385 backend and 35 offline tests passed. A temporary blank AVI exercised the
 ## Commit 11B - Forehand-only dataset preparation
 
 Codex filtered the pinned THETIS metadata, identified three duplicate pairs, preserved the participant reservations and prepared masked sequences and binary expertise inputs. It ran the dry run and processed 16 existing forehands, generated training diagnostics and verified that incomplete data fails readiness. No bulk transfer, external upload, training, stroke classifier or change to scoring thresholds occurred. Hand estimates are unverified. No profile passed the evidence requirements. See [DATASET.md](DATASET.md).
+
+## Commit 12 - Offline classification experiment
+
+Codex implemented read-only development validation, grouped tuning, experimental export and a separate final evaluation command. It checked training and validation against local source features, inspected frozen test metadata and headers, generated distribution charts and calculated the majority reference directly. Package installation was blocked by Windows socket error 10013. No learned results, model export, held-out feature analysis or test performance are claimed. See [MODEL_TRAINING.md](MODEL_TRAINING.md).
