@@ -101,3 +101,7 @@ Codex implemented read-only development validation, grouped tuning, experimental
 ## Commit 13 - Automated backend MVP
 
 Codex connected existing analysis services, implemented rule-based feedback, optional local inference, result caching and API tests, and documented the frontend workflow. It verified the authorised recording via a fresh local upload, checked feature parity on one training example and read the existing final metrics. No classifier retraining or new held-out evaluation occurred. HTTP range playback and frame seeking were checked. Browser automation did not return a playback result.
+
+## Personalised coaching
+
+Codex inspected the existing pipeline and saved development evaluations, consulted USTA, ITF and repository research, implemented coaching selection and presentation, and added synthetic regressions and documentation. No training, split changes or held-out tuning occurred.

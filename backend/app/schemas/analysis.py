@@ -30,7 +30,19 @@ class Coverage(BaseModel):
     coverage: Score
 
 
+class CoachingCue(BaseModel):
+    classification: Literal["strength", "improvement", "observation"]
+    title: str
+    noticed: str
+    why: str
+    action: str
+    limitation: str
+    drill_id: str
+    priority: int
+
+
 class Observation(BaseModel):
+    cue: CoachingCue | None = None
     id: str
     category: str
     title: str

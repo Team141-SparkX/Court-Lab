@@ -119,6 +119,8 @@ def previous(uid,s):
         value = Snapshot.model_validate_json(path.read_bytes(),strict=True)
         if value.result.video_id != uid:
             raise ValueError("Wrong video")
+        # Refresh presentation from saved evidence without rewriting the snapshot.
+        value.result.feedback = feedback_service.build(value.result.evaluation)
         return value
 
 

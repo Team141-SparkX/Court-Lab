@@ -149,3 +149,7 @@ No integrations are simulated in this milestone. Document any future simulations
 ## Automated MVP workflow
 
 The [backend](BACKEND.md) supports a single local worker and one intended forehand per recording. Interrupted jobs require retry. Camera angle, occlusion, framing and estimated phases affect descriptive outputs. The seven optional practice activities are general observation exercises. No diagnosis or validated technique correction is provided. The classifier has limited generalisation and remains disabled by default. Reference similarity needs a compatible real profile. Original MP4 playback depends on browser codec support.
+
+## Personalised coaching
+
+Experimental coaching has not been independently validated by a professional tennis coach. Full pose coverage can coexist with hidden joints or incomplete phases. Camera depth can mimic a pause. Review before changing technique. See [coaching rules](COACHING_RULES.md).
