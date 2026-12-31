@@ -24,14 +24,9 @@ h1, h2, h3, p { margin: 0; }
 
 .shell { min-height: 100vh; display: grid; grid-template-columns: 226px minmax(0, 1fr); }
 .sidebar { position: sticky; top: 0; height: 100vh; display: flex; flex-direction: column; padding: 29px 17px 20px; background: var(--surface); border-right: 1px solid var(--line); }
-.brand { width: fit-content; display: inline-flex; align-items: center; gap: 10px; margin-left: 9px; font-size: 24px; font-weight: 780; letter-spacing: -.055em; }
-.brand > span:last-child > span { color: #426643; }
-.brand-mark { width: 34px; height: 34px; display: grid; place-items: center; border-radius: 11px; background: var(--dark); }
-.brand-mark i { width: 19px; height: 19px; border: 1.7px solid var(--lime); border-radius: 50%; position: relative; overflow: hidden; transform: rotate(36deg); }
-.brand-mark i::before, .brand-mark i::after { content: ""; position: absolute; width: 17px; height: 18px; top: -1px; border: 1.5px solid var(--lime); border-radius: 50%; }
-.brand-mark i::before { left: -11px; }
-.brand-mark i::after { right: -11px; }
-.sidebar nav { display: grid; gap: 5px; margin-top: 49px; }
+.brand { width: fit-content; margin-left: 9px; border-radius: 11px; }
+.brand img { display: block; width: 96px; height: auto; border-radius: inherit; }
+.sidebar nav { display: grid; gap: 5px; margin-top: 24px; }
 .sidebar nav a { display: flex; align-items: center; gap: 11px; padding: 12px 11px; border-radius: 9px; color: var(--muted); font-size: 14px; font-weight: 600; }
 .sidebar nav a:hover, .sidebar nav a[aria-current="page"] { color: var(--dark); background: var(--wash); }
 .sidebar nav a[aria-current="page"] { font-weight: 700; }
@@ -99,6 +94,7 @@ h1, h2, h3, p { margin: 0; }
   .shell { display: block; }
   .sidebar { position: static; height: auto; padding: 13px 16px 10px; border-right: 0; border-bottom: 1px solid var(--line); }
   .brand { margin-left: 0; }
+  .brand img { width: 72px; }
   .sidebar nav { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 10px; }
   .sidebar nav a { padding: 8px; gap: 6px; font-size: 13px; }
   .sidebar nav a svg { width: 15px; height: 15px; }

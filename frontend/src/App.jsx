@@ -7,6 +7,7 @@ import { readSessions, rememberSession } from './sessions.js';
 import SessionReview from './SessionReview.jsx';
 import UploadAnalysis from './UploadAnalysis.jsx';
 import PageTitle from './PageTitle.jsx';
+import courtLabLogo from './assets/courtlab-logo.webp';
 import './styles.css';
 
 const navigation = [
@@ -24,8 +25,7 @@ const recordingTips = [
 
 function Brand() {
   return <a className="brand" href="#/" aria-label="CourtLab overview">
-    <span className="brand-mark" aria-hidden="true"><i /></span>
-    <span>Court<span>Lab</span></span>
+    <img src={courtLabLogo} alt="" width="96" height="96" />
   </a>;
 }
 
