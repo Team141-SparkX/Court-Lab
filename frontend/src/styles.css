@@ -115,3 +115,30 @@ h1, h2, h3, p { margin: 0; }
   .card-heading { padding-inline: 17px; }
   .tips-card { padding-inline: 17px; }
 }
+
+.upload-grid { margin-top: 0; grid-template-columns: minmax(0, 1.8fr) minmax(0, 1fr); }
+.form-card { padding: 22px; }
+.form-card h2 { margin-bottom: 15px; }
+.form-note { padding: 12px; font-size: 14px; color: var(--muted); }
+.drop-zone { width: 100%; min-height: 165px; display: grid; justify-items: center; align-content: center; gap: 8px; padding: 16px; border: 1px dashed #8fac89; border-radius: 12px; background: #f7faf3; color: var(--ink); text-align: center; }
+.drop-zone:hover, .drop-zone.is-dragging { background: #e9f2e1; border-color: #426643; }
+.drop-zone > span:last-child { font-size: 14px; color: var(--muted); }
+.file-preview { overflow: hidden; border: 1px solid var(--line); border-radius: 12px; }
+.file-preview video, .result-video { display: block; width: 100%; max-height: 420px; background: #101914; }
+.file-info { display: flex; align-items: center; gap: 9px; padding: 10px 12px; }
+.file-info strong { flex: 1; overflow-wrap: anywhere; min-width: 0; }
+.file-info svg { flex-shrink: 0; color: var(--green); }
+.hand-options { display: flex; flex-wrap: wrap; gap: 8px; border: 0; margin: 19px 0; padding: 0; }
+.hand-options legend { font-weight: 700; padding: 0; margin-bottom: 8px; }
+.hand-options label { display: flex; align-items: center; gap: 8px; min-height: 42px; padding: 8px 13px; border: 1px solid var(--line); border-radius: 8px; cursor: pointer; }
+.hand-options input { margin: 0; accent-color: var(--green); }
+.hand-options label:has(:checked) { background: var(--wash); border-color: #a8bea3; }
+.form-error { display: flex; align-items: flex-start; gap: 8px; background: #fff2ee; color: #802d21; padding: 11px 13px; border-radius: 8px; margin: 0 0 14px; font-size: 14px; overflow-wrap: anywhere; }
+.form-error svg { flex-shrink: 0; }
+.analysis-progress { margin-bottom: 14px; color: var(--muted); }
+.analysis-progress progress { width: 100%; accent-color: var(--green); }
+.result-video { border-radius: 10px; }
+
+@media (max-width: 740px) {
+  .upload-grid { grid-template-columns: minmax(0, 1fr); }
+}

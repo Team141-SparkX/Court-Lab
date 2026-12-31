@@ -3,7 +3,9 @@ import {
   ArrowRight, CalendarDays, ChevronRight, CircleHelp, ClipboardList, Film,
   LayoutGrid, ScanLine, Upload, Video,
 } from 'lucide-react';
-import { readSessions } from './sessions.js';
+import { readSessions, rememberSession } from './sessions.js';
+import SessionReview from './SessionReview.jsx';
+import UploadAnalysis from './UploadAnalysis.jsx';
 import PageTitle from './PageTitle.jsx';
 import './styles.css';
 
@@ -138,7 +140,9 @@ function currentPath() {
 
 export default function App() {
   const [path, setPath] = useState(currentPath);
-  const [sessions] = useState(readSessions);
+  const [sessions, setSessions] = useState(readSessions);
+  const [latestReview, setLatestReview] = useState(null);
+  const [storageError, setStorageError] = useState(false);
 
   useEffect(() => {
     function handleNavigation() {
@@ -150,6 +154,13 @@ export default function App() {
     return () => window.removeEventListener('hashchange', handleNavigation);
   }, []);
 
+  function completeAnalysis(session, result) {
+    setStorageError(!rememberSession(session));
+    setSessions((previous) => [session, ...previous.filter((item) => item.id !== session.id)]);
+    setLatestReview(result);
+    if (currentPath() === '/analyze') window.location.hash = '/sessions/' + session.id;
+  }
+
   let page = 'Overview';
   let content = <Overview sessions={sessions} />;
   if (path === '/sessions') {
@@ -160,8 +171,18 @@ export default function App() {
     content = <Guide />;
   } else if (path === '/analyze') {
     page = 'New analysis';
-    content = <PageTitle title="New forehand analysis" description="Upload a recording of a single forehand." />;
+    content = null;
+  } else if (/^\/sessions\/[\da-f-]{36}$/i.test(path)) {
+    const id = path.split('/')[2];
+    page = 'Forehand review';
+    content = <SessionReview key={id} id={id}
+      session={sessions.find((session) => session.id === id)}
+      initialResult={latestReview?.video_id === id ? latestReview : null} />;
   }
 
-  return <Shell path={path} page={page}>{content}</Shell>;
+  return <Shell path={path} page={page}>
+    {storageError && <p role="status" className="form-error">This browser could not save session history. Your review is available until you leave or reload the page.</p>}
+    {content}
+    <div hidden={path !== '/analyze'}><UploadAnalysis onComplete={completeAnalysis} /></div>
+  </Shell>;
 }

@@ -8,3 +8,13 @@ export function readSessions() {
     return [];
   }
 }
+
+export function rememberSession(session) {
+  const updated = [session, ...readSessions().filter((item) => item.id !== session.id)];
+  try {
+    localStorage.setItem(storageKey, JSON.stringify(updated));
+  } catch {
+    return false;
+  }
+  return true;
+}
