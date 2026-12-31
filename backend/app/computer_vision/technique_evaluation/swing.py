@@ -107,20 +107,23 @@ def evaluate(ctx):
             raise Unavailable("insufficient_continuity_evidence")
         threshold = 0.2 * np.percentile(speeds[g], 90)
         moving = speeds[g] > threshold
-        longest = 0
+        longest = slow_frames = 0
         start = None
         for i, active in enumerate(moving):
             if not active and start is None:
                 start = i
             if active and start is not None:
                 if start >= 2 and i + 1 < len(g) and moving[start-2:start].all() and moving[i+1]:
-                    longest = max(longest, times[g[i-1]] - times[g[start]])
+                    duration = times[g[i-1]] - times[g[start]]
+                    if duration > longest:
+                        longest, slow_frames = duration, i - start
                 start = None
         if longest >= ctx.phase.rules.stable_ms:
             text = "A sustained interior low-speed interval was observed. Its cause is unknown."
         else:
             text = "No sustained interior low-speed interval was resolved."
-        return longest, {"threshold_torso_s": threshold}, text
+        return longest, {"threshold_torso_s": threshold, "slow_frames": slow_frames,
+                         "stable_ms": ctx.phase.rules.stable_ms}, text
 
     def continuation(phase, ids):
         if phase == FOLLOW:

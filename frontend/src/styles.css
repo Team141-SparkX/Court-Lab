@@ -196,3 +196,8 @@ details.review-notes { padding: 15px 22px; }
 @media (max-width: 740px) {
   .review-grid { grid-template-columns: minmax(0, 1fr); }
 }
+
+.coaching-title { margin: 26px 0 6px; }
+.cue-group + .cue-group { border-top: 1px solid var(--line); padding-top: 16px; margin-top: 16px; }
+.cue-group > h3 { display: flex; align-items: center; gap: 8px; color: var(--green); margin-bottom: 12px; }
+.review-feedback .practice-card > h3 { margin: 18px 0 12px; }

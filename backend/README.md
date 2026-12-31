@@ -31,3 +31,7 @@ Run regressions from backend. The offline suite needs the ML dependencies.
 Set-Location ..\ml
 & ..\backend\.venv\Scripts\python.exe -m pytest tests -q -p no:cacheprovider --basetemp="artifacts/tests-$([guid]::NewGuid())"
 ```
+
+## Personalised coaching
+
+Saved snapshots refresh feedback in memory from the evaluation. No pose rerun or snapshot rewrite is needed to see eligible cues. See [coaching rules](../docs/submission-4/COACHING_RULES.md).
