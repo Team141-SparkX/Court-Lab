@@ -1,19 +1,23 @@
-﻿import React, { useEffect, useRef, useState } from 'react';
+import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { ArrowRight, CircleAlert, CloudUpload, Film, ScanLine } from 'lucide-react';
-import { getStatus, getSummary, isFinished, startAnalysis, uploadVideo } from './api.js';
+import { uploadVideo } from './api.js';
+import { readPendingAnalysis, reviewAnalysis, savePendingAnalysis } from './analysisJob.js';
+import { durationError, fileError } from './videoValidation.js';
 import PageTitle from './PageTitle.jsx';
 
 export default function UploadAnalysis({ onComplete }) {
   const [file, setFile] = useState(null);
-  const [hand, setHand] = useState('right');
+  const [job, setJob] = useState(readPendingAnalysis);
+  const [hand, setHand] = useState(job?.hand ?? 'right');
   const [preview, setPreview] = useState('');
-  const [previewError, setPreviewError] = useState(false);
+  const [validation, setValidation] = useState('idle');
+  const [storageWarning, setStorageWarning] = useState(false);
   const [dragging, setDragging] = useState(false);
   const [busy, setBusy] = useState(false);
   const [progress, setProgress] = useState(null);
   const [error, setError] = useState('');
   const input = useRef(null);
-  const job = useRef(null);
+  const active = useRef(null);
 
   useEffect(() => {
     if (!file) {
@@ -22,78 +26,100 @@ export default function UploadAnalysis({ onComplete }) {
     }
     const url = URL.createObjectURL(file);
     setPreview(url);
-    return () => URL.revokeObjectURL(url);
+    const timer = setTimeout(() => {
+      setValidation((status) => status === 'checking' ? 'unknown' : status);
+    }, 8000);
+    return () => {
+      clearTimeout(timer);
+      URL.revokeObjectURL(url);
+    };
   }, [file]);
 
   function chooseFile(selected) {
-    if (busy || !selected) return;
-    setError('');
-    setPreviewError(false);
-    setProgress(null);
-    setFile(null);
-    job.current = null;
+    if (active.current || job || !selected) return;
+    const problem = fileError(selected);
+    setError(problem);
+    setPreview('');
+    setValidation(problem ? 'idle' : 'checking');
+    setFile(problem ? null : selected);
+  }
 
-    if (!/\.mp4$/i.test(selected.name) && selected.type !== 'video/mp4') {
-      setError('Choose an MP4 video.');
-    } else if (selected.size === 0) {
-      setError('This file is empty. Choose another video.');
-    } else if (selected.size > 50 * 1024 * 1024) {
-      setError('Choose a video no larger than 50 MB.');
+  function checkDuration(event) {
+    const duration = event.currentTarget.duration;
+    const problem = durationError(duration);
+    if (problem) {
+      setError(problem);
+      setFile(null);
+      setValidation('idle');
     } else {
-      setFile(selected);
+      setValidation(Number.isFinite(duration) ? 'ready' : 'unknown');
     }
   }
 
-  function changeHand(nextHand) {
-    setHand(nextHand);
-    setProgress(null);
-    setError('');
-    if (job.current) job.current.started = false;
-  }
-
-  async function submit(event) {
-    event.preventDefault();
-    if (!file || busy) return;
+  const run = useCallback(async (pending, selected, selectedHand, retry) => {
+    if (active.current) return;
+    const controller = new AbortController();
+    const { signal } = controller;
+    active.current = controller;
     setBusy(true);
     setError('');
     try {
-      if (!job.current) {
-        setProgress({ message: 'Uploading your recording…', progress: null });
-        const upload = await uploadVideo(file);
-        job.current = { id: upload.video_id, started: false };
+      if (!pending) {
+        setProgress({ message: 'Uploading your recording…' });
+        const uploaded = await uploadVideo(selected, signal);
+        pending = { id: uploaded.video_id, hand: selectedHand, name: selected.name };
+        setStorageWarning(!savePendingAnalysis(pending));
+        setJob(pending);
+        setFile(null);
       }
 
-      const { id, started } = job.current;
-      setProgress({ message: 'Connecting to the analysis server…', progress: null });
-      let status = started ? await getStatus(id) : await startAnalysis(id, hand);
-      job.current.started = true;
-
-      while (status.status === 'queued' || status.status === 'processing') {
-        setProgress(status);
-        await new Promise((resolve) => setTimeout(resolve, 750));
-        status = await getStatus(id);
+      setProgress({ message: 'Checking your analysis status…' });
+      const result = await reviewAnalysis(pending, signal, setProgress, { retry });
+      signal.throwIfAborted();
+      onComplete({ ...pending, hand: result.handedness, date: new Date().toISOString() }, result);
+      savePendingAnalysis(null);
+      setJob(null);
+      setStorageWarning(false);
+    } catch (error) {
+      if (signal.aborted) return;
+      if (pending && (error.status === 404 || error.status === 422)) {
+        savePendingAnalysis(null);
+        setJob(null);
+        setStorageWarning(false);
+        setError('This upload is no longer available. Choose a recording to upload again.');
+      } else {
+        setError(error.message);
       }
-
-      if (!isFinished(status.status)) {
-        job.current.started = false;
-        throw new Error(status.message || 'Analysis could not read this recording. Try again.');
-      }
-      if (status.handedness && status.handedness !== hand) {
-        job.current.started = false;
-        throw new Error('A review for the other hitting hand finished. Try again to use your current selection.');
-      }
-      setProgress({ message: 'Opening your review…', progress: 100 });
-      const result = await getSummary(id);
-      onComplete({ id, name: file.name, hand, date: new Date().toISOString() }, result);
-      job.current = null;
-      setFile(null);
-    } catch (requestError) {
-      if (requestError.status === 404) job.current = null;
-      setError(requestError.message);
     } finally {
-      setBusy(false);
-      setProgress(null);
+      if (active.current === controller) {
+        active.current = null;
+        setBusy(false);
+        setProgress(null);
+      }
     }
+  }, [onComplete]);
+
+  useEffect(() => {
+    const saved = readPendingAnalysis();
+    if (saved) void run(saved);
+    return () => {
+      const controller = active.current;
+      active.current = null;
+      controller?.abort();
+    };
+  }, [run]);
+
+  function submit(event) {
+    event.preventDefault();
+    if (!job && (!file || validation === 'checking')) return;
+    void run(job, file, hand, Boolean(job));
+  }
+
+  function discardPending() {
+    savePendingAnalysis(null);
+    setJob(null);
+    setStorageWarning(false);
+    setError('');
   }
 
   return <>
@@ -105,15 +131,17 @@ export default function UploadAnalysis({ onComplete }) {
           chooseFile(event.target.files[0]);
           event.target.value = '';
         }} />
-        {file ? <div className="file-preview">
-          {preview && !previewError && <video key={preview} controls playsInline preload="metadata" src={preview}
-            aria-label="Selected recording" onError={() => setPreviewError(true)} />}
-          {previewError && <p className="form-note">Preview is unavailable in this browser. You can still submit the file for analysis.</p>}
+        {job ? <p className="quiet-text">Uploaded recording <strong>{job.name}</strong></p> : file ? <div className="file-preview">
+          {preview && <video key={preview} controls playsInline preload="metadata" src={preview}
+            aria-label="Selected recording" onLoadedMetadata={checkDuration} onDurationChange={checkDuration}
+            onError={() => setValidation('unknown')} />}
+          {validation === 'checking' && <p className="form-note" role="status">Checking recording length…</p>}
+          {validation === 'unknown' && <p className="form-note">The browser could not check the recording length. The server will validate the file.</p>}
           <div className="file-info">
             <Film size={20} aria-hidden="true" /><strong>{file.name}</strong>
             <button className="button button-light" type="button" disabled={busy} onClick={() => input.current.click()}>Replace</button>
           </div>
-        </div> : <button className={'drop-zone' + (dragging ? ' is-dragging' : '')} type="button"
+        </div> : <button className={'drop-zone' + (dragging ? ' is-dragging' : '')} type="button" disabled={busy}
           onClick={() => input.current.click()}
           onDragOver={(event) => { event.preventDefault(); setDragging(true); }}
           onDragLeave={() => setDragging(false)}
@@ -121,19 +149,23 @@ export default function UploadAnalysis({ onComplete }) {
           <span className="empty-icon"><CloudUpload size={25} aria-hidden="true" /></span>
           <strong>Choose a video or drag it here</strong><span>MP4 · Up to 50 MB and 30 seconds</span>
         </button>}
-        <fieldset disabled={busy} className="hand-options">
+        <fieldset disabled={busy || Boolean(job)} className="hand-options">
           <legend>Hitting hand</legend>
-          <label><input type="radio" name="hand" checked={hand === 'right'} onChange={() => changeHand('right')} /> Right</label>
-          <label><input type="radio" name="hand" checked={hand === 'left'} onChange={() => changeHand('left')} /> Left</label>
+          <label><input type="radio" name="hand" checked={hand === 'right'} onChange={() => setHand('right')} /> Right</label>
+          <label><input type="radio" name="hand" checked={hand === 'left'} onChange={() => setHand('left')} /> Left</label>
         </fieldset>
         {progress && <div className="analysis-progress">
           <p role="status">{progress.message}</p>
           <progress aria-label="Analysis progress" max={100} value={progress.progress ?? undefined} />
         </div>}
         {error && <p className="form-error" role="alert"><CircleAlert size={18} aria-hidden="true" />{error}</p>}
-        <button type="submit" className="button button-dark" disabled={!file || busy}>
-          <ScanLine size={17} aria-hidden="true" />{busy ? 'Analysis in progress' : 'Analyze forehand'}
-        </button>
+        {storageWarning && <p className="form-note" role="status">This browser could not save the pending upload for refresh recovery.</p>}
+        <div className="review-actions">
+          <button type="submit" className="button button-dark" disabled={busy || (!job && (!file || validation === 'checking'))}>
+            <ScanLine size={17} aria-hidden="true" />{busy ? 'Analysis in progress' : job ? 'Retry analysis' : 'Analyze forehand'}
+          </button>
+          {job && !busy && <button type="button" className="button button-light" onClick={discardPending}>Choose another video</button>}
+        </div>
       </form>
       <section className="card tips-card">
         <span className="tips-icon"><Film size={22} aria-hidden="true" /></span>

@@ -1,4 +1,4 @@
-﻿import React, { useEffect, useState } from 'react';
+import React, { useCallback, useEffect, useState } from 'react';
 import {
   ArrowRight, CalendarDays, ChevronRight, CircleHelp, ClipboardList, Film,
   LayoutGrid, ScanLine, Upload, Video,
@@ -154,12 +154,12 @@ export default function App() {
     return () => window.removeEventListener('hashchange', handleNavigation);
   }, []);
 
-  function completeAnalysis(session, result) {
+  const completeAnalysis = useCallback((session, result) => {
     setStorageError(!rememberSession(session));
     setSessions((previous) => [session, ...previous.filter((item) => item.id !== session.id)]);
     setLatestReview(result);
     if (currentPath() === '/analyze') window.location.hash = '/sessions/' + session.id;
-  }
+  }, []);
 
   let page = 'Overview';
   let content = <Overview sessions={sessions} />;
