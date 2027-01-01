@@ -1,9 +1,19 @@
 ﻿<!doctype html>
-<html lang="en">
+<html lang="en" data-theme="dark">
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <meta name="theme-color" content="#f5f6f0" />
+    <meta name="theme-color" content="#0d1612" />
+    <script>
+      try {
+        if (localStorage.getItem('courtlab-theme') === 'light') {
+          document.documentElement.dataset.theme = 'light';
+          document.querySelector('meta[name="theme-color"]').content = '#f6f8f5';
+        }
+      } catch {
+        // Keep dark mode when storage is unavailable.
+      }
+    </script>
     <meta name="description" content="Review your tennis forehand and find a focus for your next practice." />
     <link rel="icon" type="image/png" sizes="48x48" href="/favicon.png" />
     <title>CourtLab | Forehand analysis</title>

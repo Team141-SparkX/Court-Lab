@@ -5,6 +5,68 @@ import { readPendingAnalysis, reviewAnalysis, savePendingAnalysis } from './anal
 import { durationError, fileError } from './videoValidation.js';
 import PageTitle from './PageTitle.jsx';
 
+const holdDuration = 900;
+
+function HoldButton({ disabled, onAnalyze }) {
+  const timer = useRef(null);
+  const [holding, setHolding] = useState(false);
+
+  function cancel() {
+    clearTimeout(timer.current);
+    timer.current = null;
+    setHolding(false);
+  }
+
+  useEffect(() => {
+    if (disabled) cancel();
+    window.addEventListener('blur', cancel);
+    window.addEventListener('hashchange', cancel);
+    return () => {
+      clearTimeout(timer.current);
+      window.removeEventListener('blur', cancel);
+      window.removeEventListener('hashchange', cancel);
+    };
+  }, [disabled]);
+
+  function start() {
+    if (disabled || timer.current !== null) return;
+    setHolding(true);
+    timer.current = setTimeout(() => {
+      cancel();
+      onAnalyze();
+    }, holdDuration);
+  }
+
+  return <button type="button" className="button button-dark hold-button" disabled={disabled}
+    data-holding={holding} style={{ '--hold-duration': holdDuration + 'ms' }}
+    onPointerDown={(event) => {
+      if (event.isPrimary && event.button === 0) start();
+    }}
+    onPointerMove={(event) => {
+      if (!holding) return;
+      const box = event.currentTarget.getBoundingClientRect();
+      if (event.clientX < box.left || event.clientX > box.right ||
+          event.clientY < box.top || event.clientY > box.bottom) cancel();
+    }}
+    onPointerUp={cancel} onPointerLeave={cancel} onPointerCancel={cancel} onBlur={cancel}
+    onKeyDown={(event) => {
+      if (event.key === 'Escape') cancel();
+      if (event.key === ' ' || event.key === 'Enter') {
+        event.preventDefault();
+        if (!event.repeat) start();
+      }
+    }}
+    onKeyUp={(event) => {
+      if (event.key === ' ' || event.key === 'Enter') cancel();
+    }}
+    onClick={(event) => {
+      // Assistive technologies can activate a button without pointer or key events.
+      if (event.detail === 0 && !holding) onAnalyze();
+    }}>
+    <ScanLine size={17} aria-hidden="true" /> Hold to analyze forehand
+  </button>;
+}
+
 export default function UploadAnalysis({ onComplete }) {
   const [file, setFile] = useState(null);
   const [job, setJob] = useState(readPendingAnalysis);
@@ -109,8 +171,7 @@ export default function UploadAnalysis({ onComplete }) {
     };
   }, [run]);
 
-  function submit(event) {
-    event.preventDefault();
+  function analyze() {
     if (!job && (!file || validation === 'checking')) return;
     void run(job, file, hand, Boolean(job));
   }
@@ -125,7 +186,7 @@ export default function UploadAnalysis({ onComplete }) {
   return <>
     <PageTitle title="New forehand analysis" description="Upload a recording of one forehand and choose your hitting hand." />
     <div className="dashboard-grid upload-grid">
-      <form className="card form-card" onSubmit={submit}>
+      <section className="card form-card">
         <h2>Forehand video</h2>
         <input ref={input} type="file" accept=".mp4,video/mp4" hidden onChange={(event) => {
           chooseFile(event.target.files[0]);
@@ -161,12 +222,12 @@ export default function UploadAnalysis({ onComplete }) {
         {error && <p className="form-error" role="alert"><CircleAlert size={18} aria-hidden="true" />{error}</p>}
         {storageWarning && <p className="form-note" role="status">This browser could not save the pending upload for refresh recovery.</p>}
         <div className="review-actions">
-          <button type="submit" className="button button-dark" disabled={busy || (!job && (!file || validation === 'checking'))}>
-            <ScanLine size={17} aria-hidden="true" />{busy ? 'Analysis in progress' : job ? 'Retry analysis' : 'Analyze forehand'}
-          </button>
+          {busy || job ? <button type="button" className="button button-dark" disabled={busy} onClick={analyze}>
+            <ScanLine size={17} aria-hidden="true" />{busy ? 'Analysis in progress' : 'Retry analysis'}
+          </button> : <HoldButton disabled={!file || validation === 'checking'} onAnalyze={analyze} />}
           {job && !busy && <button type="button" className="button button-light" onClick={discardPending}>Choose another video</button>}
         </div>
-      </form>
+      </section>
       <section className="card tips-card">
         <span className="tips-icon"><Film size={22} aria-hidden="true" /></span>
         <h2>Check your recording</h2>
