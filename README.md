@@ -55,3 +55,15 @@ docs/submission-2/
 ## Submission Information
 
 Prepared for SparkX '26 by Team 141.
+
+## Local Docker demo
+
+With Docker Desktop in Linux mode and the five trusted local artifacts described in [Deployment](docs/submission-4/DEPLOYMENT.md), run from the repository root.
+
+```powershell
+docker info
+docker build --platform linux/amd64 -t courtlab .
+docker run --rm -p 127.0.0.1:8080:8000 courtlab
+```
+
+Open http://127.0.0.1:8080. Sessions are temporary. Keep the image private. Both [local Docker tests](docs/submission-4/DEPLOYMENT.md#constrained-docker-results) passed at 512 MiB and 0.5 CPU. The second reached the memory limit. Hosted Render performance remains unverified.

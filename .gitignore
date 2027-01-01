@@ -76,3 +76,6 @@ Desktop.ini
 /ml/**/*.task
 /ml/**/*.part
 .ipynb_checkpoints/
+
+# Production-only ephemeral session data
+/backend/runtime/

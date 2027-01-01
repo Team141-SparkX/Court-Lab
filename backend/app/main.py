@@ -1,22 +1,41 @@
 from threading import BoundedSemaphore, Lock
 
 from fastapi import FastAPI
+from fastapi.responses import FileResponse
+from fastapi.staticfiles import StaticFiles
 from fastapi.middleware.cors import CORSMiddleware
 
 from app.api.analysis import router as analysis_router
 from app.api.evaluation import router as evaluation_router
 from app.api.scoring import router as scoring_router
 from app.api.videos import router as videos_router
-from app.core.config import Settings
+from app.core.config import BACKEND_DIR, Settings
+from app.core.deployment import Demo, production_settings
+
+STATIC = BACKEND_DIR / "static"
 
 
 def create_app(settings: Settings) -> FastAPI:
+    demo = None
+    if settings.app_env == "production":
+        settings = production_settings(settings)
+        demo = Demo(settings)
     app = FastAPI(
+        lifespan=demo.lifespan if demo else None,
         title=settings.app_name,
         description="REST API for CourtLab, a computer vision-based tennis forehand analysis platform.",
         version="0.1.0",
         debug=settings.debug,
     )
+    if demo:
+        app.add_middleware(demo.middleware)
+        if (STATIC / "index.html").is_file():
+            app.mount("/assets", StaticFiles(directory=STATIC / "assets"), name="assets")
+
+            @app.get("/favicon.png", include_in_schema=False)
+            def favicon():
+                return FileResponse(STATIC / "favicon.png")
+
     app.state.settings = settings
     app.state.pose_slots = BoundedSemaphore(settings.max_concurrent_pose_analyses)
     app.state.analysis_lock = Lock()
@@ -45,6 +64,8 @@ def create_app(settings: Settings) -> FastAPI:
     @app.get("/", summary="Get API information")
     def root():
         """Return a welcome message, the API version and the Swagger documentation path."""
+        if demo and (STATIC / "index.html").is_file():
+            return FileResponse(STATIC / "index.html")
         return {
             "message": f"Welcome to {app.title}",
             "version": app.version,

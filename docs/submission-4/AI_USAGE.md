@@ -105,3 +105,7 @@ Codex connected existing analysis services, implemented rule-based feedback, opt
 ## Personalised coaching
 
 Codex inspected the existing pipeline and saved development evaluations, consulted USTA, ITF and repository research, implemented coaching selection and presentation, and added synthetic regressions and documentation. No training, split changes or held-out tuning occurred.
+
+## Local deployment preparation
+
+Codex prepared the allowlisted Docker build, same-origin UI, production storage and request controls, acceptance scripts and regressions. It checked wheel listings and ran the staged application on Windows using the existing development clip and trusted classifier. The development team subsequently completed two constrained Docker tests. Codex documented the team-provided measurements, linked the second test screenshots and recorded the MediaPipe library fix and Windows build workaround. The results cover local Docker only. Hosted Render performance remains unverified.

@@ -124,6 +124,7 @@ export default function UploadAnalysis({ onComplete }) {
 
   return <>
     <PageTitle title="New forehand analysis" description="Upload a recording of one forehand and choose your hitting hand." />
+    {import.meta.env.PROD && <p className="form-note">Demo recordings and results are temporary and may disappear on restart. Anyone with the review link can access them. Only upload videos you have permission to share.</p>}
     <div className="dashboard-grid upload-grid">
       <form className="card form-card" onSubmit={submit}>
         <h2>Forehand video</h2>
