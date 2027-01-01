@@ -79,3 +79,12 @@ Desktop.ini
 
 # Production-only ephemeral session data
 /backend/runtime/
+
+# Private credentials and certificates
+*.pem
+*.key
+*.p12
+*.pfx
+credentials.json
+service-account*.json
+secrets.json
