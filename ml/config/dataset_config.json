@@ -1,0 +1,22 @@
+{
+  "revision": "2c68a9426afb5a9528b8f7c58091fb8a254ccbea",
+  "folders": {
+    "backhand": "backhand",
+    "backhand2h": "backhand2hands",
+    "serflat": "flat_service",
+    "foreflat": "forehand_flat",
+    "foreopen": "forehand_openstands",
+    "smash": "smash"
+  },
+  "classes": {
+    "foreflat": "forehand",
+    "foreopen": "forehand",
+    "backhand": "backhand",
+    "backhand2h": "backhand",
+    "serflat": "serve",
+    "smash": "smash"
+  },
+  "length": 32,
+  "max_gap_ms": 150,
+  "seed": 2026
+}

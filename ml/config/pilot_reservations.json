@@ -1,0 +1,10 @@
+{
+  "p1": "train",
+  "p2": "train",
+  "p32": "train",
+  "p33": "train",
+  "p34": "train",
+  "p35": "train",
+  "p37": "validation",
+  "p36": "test"
+}
