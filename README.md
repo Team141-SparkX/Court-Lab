@@ -4,9 +4,18 @@
 
 CourtLab turns a short tennis forehand recording into a replay with movement measurements, stroke phases and personalised practice suggestions.
 
-[Open CourtLab on Render](https://courtlab-6adc.onrender.com/) · [Deployment evidence](docs/submission-4/DEPLOYMENT.md) · [AI usage declaration](docs/submission-4/AI_USAGE.md)
+## Project Access
 
-The team deployed and manually tested Docker **v1.0.0** on Render. **v1.0.1** includes the integrated frontend and is pending deployment.
+| Resource | Link |
+| --- | --- |
+| Live application | [Open CourtLab on Render](https://courtlab-6adc.onrender.com/) |
+| Demonstration video | [Watch on Google Drive](https://drive.google.com/file/d/1HWecr1ogJawT4sfpiRLWOR4pBIsDTCxu/view?usp=sharing) |
+| Sample forehand recording | [Download the MP4](seed/sample%20video%20to%20use.mp4?raw=true) |
+| Sample testing instructions | [Test the right-handed forehand](seed/README.md) |
+
+Team 141 deployed Docker **v1.0.1** to Render and manually tested the hosted application.
+
+[Deployment evidence](docs/submission-4/DEPLOYMENT.md) · [AI usage declaration](docs/submission-4/AI_USAGE.md)
 
 ## Problem and approach
 
@@ -57,7 +66,7 @@ Use Windows PowerShell with Git, the Python launcher, **Python 3.12.10**, **Node
 The [backend pins](backend/requirements.txt) include FastAPI 0.128.8, Uvicorn 0.40.0, OpenCV Contrib 5.1.0.95, NumPy 2.6.0, MediaPipe 1.5.0 and imageio-ffmpeg 0.8.2, which supplies FFmpeg. The [frontend lockfile](frontend/package-lock.json) resolves React and React DOM 19.3.1, Lucide React 0.468.0 and Vite 6.4.6.
 
 ~~~powershell
-git clone --branch feature/final-integration https://github.com/Team141-SparkX/Court-Lab.git
+git clone --branch main https://github.com/Team141-SparkX/Court-Lab.git
 Set-Location Court-Lab
 if (!(Test-Path .env)) { Copy-Item .env.example .env }
 ~~~
@@ -128,7 +137,7 @@ Open http://127.0.0.1:8080. The image builds with Node 24 and runs Python 3.12.1
 | Frontend Node tests | 20 passed |
 | Vite production build | Passed |
 
-All 496 tests passed. Warnings concerned pytest cache configuration with the cache plugin disabled, Starlette's AnyIO alias and scikit-learn's logistic regression parameter. These checks cover local integration. Docker and hosted checks for v1.0.1 remain outstanding.
+All 496 tests passed. Warnings concerned pytest cache configuration with the cache plugin disabled, Starlette's AnyIO alias and scikit-learn's logistic regression parameter. These checks cover local integration. The team separately tested Docker v1.0.1 locally and manually verified the deployed application on Render.
 
 Run from the repository root after setup. The ML suite uses additional scientific packages. No private export or dataset preparation is required for these commands.
 

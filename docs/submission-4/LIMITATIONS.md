@@ -140,7 +140,7 @@ Automatic stroke classification is outside the MVP. Personalised observations an
 
 ## Sample data
 
-No sample footage is included in this milestone. Record the source, permission to use and intended purpose of any footage added later.
+Submission 4 includes a [sample forehand for testing](../../seed/README.md). Record the source, permission to use and intended purpose of any footage shared.
 
 ## Simulated integrations
 
@@ -156,7 +156,7 @@ Experimental coaching has not been independently validated by a professional ten
 
 ## Production demo
 
-Both [local Docker tests](DEPLOYMENT.md#constrained-docker-results) completed three analyses of the same 2.867-second clip. The second test reached the full 512 MiB limit with zero out-of-memory kills. No memory headroom remained at that peak. Longer and higher-resolution recordings remain unverified. The team deployed and manually tested v1.0.0 on Render. Hosted capacity remains unmeasured. The integrated v1.0.1 frontend awaits deployment.
+Both [local Docker tests](DEPLOYMENT.md#constrained-docker-results) completed three analyses of the same 2.867-second clip. The second test reached the full 512 MiB limit with zero out-of-memory kills. No memory headroom remained at that peak. Longer and higher-resolution recordings remain unverified. The team deployed and manually tested v1.0.0 and v1.0.1 on Render. Hosted capacity remains unmeasured.
 
 Recordings, overlays and results are temporary. The default retention period is one hour. Cleanup waits for idle API periods and can be delayed. Render can discard files earlier on restart, redeployment or spin-down. Browser history may still list expired reviews. Keep the original recording for reupload.
 

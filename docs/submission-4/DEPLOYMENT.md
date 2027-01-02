@@ -1,6 +1,8 @@
 # CourtLab single-service deployment
 
-The team successfully deployed Docker **v1.0.0** to [Render](https://courtlab-6adc.onrender.com/) and manually tested video analysis there. **v1.0.1 is pending deployment.** The integrated frontend has been tested locally. See the [current automated results](../../README.md#verification).
+The team successfully deployed Docker **v1.0.0** to [Render](https://courtlab-6adc.onrender.com/) and manually tested video analysis there.
+
+For **v1.0.1**, Team 141 successfully built the Docker image with the integrated frontend, tested it locally, pushed it to Docker Hub and deployed it on Render. The team manually tested the hosted application after deployment. See the [current automated results](../../README.md#verification).
 
 **Both previous local Docker tests passed.** CourtLab completed six analyses of the same short forehand. The second test reached the full 512 MiB memory limit. These measurements describe local capacity only.
 

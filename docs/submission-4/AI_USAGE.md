@@ -50,7 +50,7 @@ Codex generated coaching selection and presentation logic, synthetic regression 
 
 ## 9. Testing and Verification
 
-Codex wrote and ran tests covering upload rejection, storage failures, pose processing, known geometry, phase detection, scoring and coaching. At the dataset preparation milestone, 385 backend tests and 35 offline tests passed. These are historical results for that stage. For the [current integration](../../README.md#verification), Codex ran all three suites. All 415 backend, 61 ML and 20 frontend tests passed. The frontend production build succeeded. Codex also revised the submission documentation and Docker asset allowlist.
+Codex wrote and ran tests covering upload rejection, storage failures, pose processing, known geometry, phase detection, scoring and coaching. At the dataset preparation milestone, 385 backend tests and 35 offline tests passed. These are historical results for that stage. For the [current integration](../../README.md#verification), Codex ran all three suites. All 415 backend, 61 ML and 20 frontend tests passed. The frontend production build succeeded. Codex also revised the Docker asset allowlist, investigated frontend integration issues and restored the hold-to-analyse control, recording guide dialogs and coaching styles. It helped prepare the final submission documentation and sample testing instructions.
 
 On an authorised local clip, Codex verified pose detections on all 86 frames and checked 2,838 landmark identifiers and names. A second calculation agreed with all 294 available internal joint angles. These checks support data integrity and arithmetic consistency. Anatomical accuracy remains unverified. Some overlay views showed incomplete or overlapping limbs, and the right-handed analysis produced a partial timeline with 17 neutral observations.
 
@@ -60,7 +60,7 @@ An early automated Chromium check confirmed overlay playback and seeking. A late
 
 Codex prepared the Docker build, temporary storage controls and acceptance scripts, and documented fixes for MediaPipe library and Windows build issues. The team completed two [local Docker tests](DEPLOYMENT.md#constrained-docker-results) with 512 MiB of memory and 0.5 CPU. All six analyses of the same short clip completed. The second test reached the memory limit. Both tests verified restart, model loading and session expiry.
 
-The team successfully deployed Docker v1.0.0 to [Render](https://courtlab-6adc.onrender.com/) and manually tested video analysis there. The integrated frontend is pending deployment in v1.0.1. The local measurements do not establish hosted performance, sustained reliability or capacity under concurrent use.
+The team successfully deployed Docker v1.0.0 to [Render](https://courtlab-6adc.onrender.com/) and manually tested video analysis there. The team subsequently deployed v1.0.1 with the integrated frontend and manually tested it on Render. The local measurements do not establish hosted performance, sustained reliability or capacity under concurrent use.
 
 ## 11. Documentation and Research
 
