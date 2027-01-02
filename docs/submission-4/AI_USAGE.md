@@ -1,111 +1,73 @@
-# CourtLab AI usage
+# CourtLab — AI Usage Declaration
 
-Team 141 | SparkX 2026 | Submission 4
+**Team 141 | SparkX 2026 | Submission 4**
 
-The team used ChatGPT and OpenAI Codex to assist with requirements analysis, technology evaluation and architecture planning. The tools also helped prepare the project structure, configure Git ignore rules and check the local development environment.
+## 1. Overview
 
-AI assistance included generating configuration and documentation files and verifying the directory structure, Git exclusions and Python version. The team is responsible for reviewing and testing all AI-generated work before accepting it.
+Team 141 developed CourtLab through manual programming and AI-assisted development in parallel. The team used ChatGPT and OpenAI Codex throughout the project. Codex generated substantial portions of the implementation code, automated tests and documentation.
 
-## Commit 02 - FastAPI and health endpoint
+Codex automatically updated the original usage log at development milestones. That record describes its own activities in greater detail than the team's concurrent work. This declaration groups contributions by development area and describes shared work collaboratively wherever the record does not establish precise authorship.
 
-OpenAI Codex helped configure backend dependencies, initialise FastAPI, implement the root and health endpoints and write automated tests. Codex investigated blocked package downloads and installed FastAPI and HTTPX from local caches. All eight test functions passed when run directly with TestClient. The pytest run and live Uvicorn verification remained pending because those packages were unavailable.
+## 2. AI Tools Used
 
-The developer subsequently installed the remaining dependencies manually, verified that all eight tests passed under pytest and confirmed successful Uvicorn startup.
+ChatGPT and OpenAI Codex helped the team interpret requirements, compare technologies and plan the architecture. AI-assisted programming included discussing implementation options, diagnosing dependency failures and identifying changes to existing code. Codex also wrote working components, configuration files, test fixtures and scripts directly, ran automated checks and interpreted diagnostic output.
 
-## Commit 03 - Centralised configuration and CORS
+These tools supported development. At runtime, CourtLab uses OpenCV for video processing, a pretrained MediaPipe model for pose estimation and an optional locally trained classifier for pattern comparison. Deterministic rules produce the coaching feedback.
 
-OpenAI Codex helped integrate Pydantic Settings, validate environment values and frontend origins, configure FastAPI CORS middleware and write configuration and browser preflight tests. Codex verified the eight existing tests before editing, investigated package installation failures and checked Python compilation. The updated suite could not start because network restrictions prevented installation of pydantic-settings.
+## 3. Team Contributions
 
-After the developer manually installed pydantic-settings, Codex verified version 2.16.4 and updated the dependency pin. The dependency check found no conflicts. All 45 pytest cases passed, including the eight original tests. Pytest reported an AnyIO deprecation warning and a cache permission warning. Codex also started Uvicorn locally, checked the API and documentation routes, verified CORS responses and preflight behaviour for allowed and unauthorised origins, and shut down the test server.
+Team members planned the project, defined the minimum viable product (MVP) around single-forehand analysis, wrote and modified code manually, managed Git and decided which changes to integrate. They configured development environments, installed missing dependencies and investigated installation and platform issues alongside Codex.
 
-The developer later encountered Windows temporary directory permission errors in three tests. Codex configured a separate workspace for each pytest run and a cache under `backend/.pytest-tmp/`. Codex verified the temporary path and cleanup on Windows and reran all 45 tests successfully. Only the AnyIO deprecation warning remained.
+The team also prepared dataset inputs, ran training workflows and evaluated and interpreted model results. Members tested the application manually in a browser, checked frontend and backend integration, configured and troubleshot Docker, deployed CourtLab to Render and tested video analysis on the hosted service.
 
-## Commit 04 - Video uploads
+## 4. Backend Development
 
-OpenAI Codex implemented the multipart upload route, Pydantic response model, filename and MP4 checks, configurable size limit and chunked UUID-based storage. Codex generated tests using synthetic bytes and temporary directories, including interrupted writes and filename collisions.
+Codex generated substantial parts of the FastAPI service, including health checks, environment validation, cross-origin request controls and multipart uploads. The upload workflow checks file type, size, decodability and duration, stores videos under unique identifiers and cleans up incomplete writes.
 
-Initial verification was blocked by a missing multipart package. After the developer installed python-multipart, Codex verified and pinned version 0.0.37 in the existing environment. The dependency check passed. Codex fixed a Windows environment variable length error by assigning short pytest IDs to upload rejection cases. All 45 previous and 25 new tests passed with the real multipart parser. Starlette emitted one AnyIO deprecation warning.
+AI-generated code also connected the analysis stages in a background task, cached results and exposed progress and results through the API. Atomic file replacement and checks against source data help prevent incomplete or outdated results from being served. Team members resolved dependency gaps manually, including installing Pydantic Settings and the multipart parser.
 
-Codex ran Uvicorn locally and checked the root, health, Swagger UI, ReDoc and Videos OpenAPI registration. Live multipart requests with synthetic bytes verified distinct UUID filenames, exact file contents, the configured size boundary, rejection cleanup and a storage error without path disclosure. Codex checked Git exclusions and shut down the server. Temporary test files were removed.
+## 5. Computer Vision and Biomechanical Analysis
 
-## Commit 05 - OpenCV video processing
+The team supplied and loaded the pretrained MediaPipe Pose Landmarker Lite model. Codex generated code for frame sampling, timestamp handling, storage and retrieval of 33 landmarks per pose, JPEG previews and silent H.264 skeleton overlays. The renderer filters unreliable landmarks and can interpolate across short gaps.
 
-OpenAI Codex verified the installed OpenCV Headless and NumPy versions, integrated first-frame decoding, metadata extraction and duration checks into uploads, and added a UUID metadata endpoint. Codex implemented a context-managed BGR frame iterator with sampling, estimated timestamps and an RGB conversion helper.
+The analysis calculates 19 projected measurements, including joint angles, knee flexion, ankle spacing and wrist motion. It accounts for image proportions and records reasons for missing values. Hand-specific rules use wrist movement relative to the body to estimate swing phases. Camera angle, occlusion and movement towards the camera can distort these two-dimensional estimates. The estimated swing event cannot establish the exact moment of racket–ball contact.
 
-Codex replaced signature-only success fixtures with OpenCV-generated mp4v clips and used a free-space box to preserve the exact size boundary test. Tests cover invalid metadata, corrupted files, duration boundaries, cleanup and frame sampling. All 96 tests passed with one Starlette/AnyIO deprecation warning. The dependency check passed.
+AI-generated evaluation and scoring code applies 20 descriptive rules and checks whether suitable reference evidence exists. The reference catalogue was empty during verification, so CourtLab withheld the Reference Similarity Score. Scoring tests used hypothetical profiles. No real profile met the evidence requirements.
 
-Codex ran Uvicorn locally and verified Swagger registration, a multipart upload, byte preservation and matching metadata for a generated one-second video. Invalid signatures, truncated files and a 1.1-second clip under a one-second limit returned HTTP 400. Codex checked that rejections left the accepted file intact and confirmed the decoder diagnostics came from deliberately truncated inputs.
+## 6. Dataset Preparation and Machine Learning
 
-## Commit 06 - MediaPipe pose detection
+The team used forehand recordings from THETIS, described by [Gourgari et al. (2013)](https://www.cv-foundation.org/openaccess/content_cvpr_workshops_2013/W08/papers/Gourgari_THETIS_Three_Dimensional_2013_CVPR_paper.pdf). Codex developed offline tools to validate videos, identify duplicates, cache poses, mask missing observations and extract 44 features. The workflow separated participants across training, validation and test sets to reduce the risk of learning individual identities. Automatic estimates of the playing hand remain unverified.
 
-The developer supplied and loaded the pretrained Lite model. Codex integrated the MediaPipe VIDEO API with CourtLab's RGB frame conversion and iterator, added a pose summary route and tests, and aligned the OpenCV pin with MediaPipe's installed contrib dependency. No packages were reinstalled.
+Initial download and installation failures delayed experimentation. The team subsequently ran the training workflow using AI-generated code for grouped cross-validation, model selection, export and separate held-out evaluation. The exported linear support vector classifier uses 42 features. It compares movement patterns with those of the dataset's beginner and expert groups.
 
-All 106 pytest cases passed, including real inference on a generated clip without a person. A separate test used simulated landmarks to check first-detection selection. Codex also verified real inference on a local uploaded video. Sampling every fifth frame produced 18 detections. The live HTTP endpoint reported detections on all 86 frames at step one and returned 33 landmarks for the first pose. The source bytes were unchanged. XNNPACK initialized and the repeated sparsity warnings remained visible. Landmark accuracy was not evaluated.
+The [recorded evaluation](BACKEND.md) reports **60.78% recording-level accuracy**, **59.52% macro F1** and **66.67% participant-level accuracy** across nine held-out participants. Codex read these results during integration without repeating the held-out evaluation. The small sample, repeated recordings and possible differences in clip duration and filming conditions limit generalisation. A predicted group does not establish a player's skill level or technique quality.
 
-## Commit 06B - Pose persistence and retrieval
+## 7. Frontend Development
 
-Codex extended the MediaPipe integration using the installed PoseLandmark enum for all 33 IDs and names. Codex implemented incremental JSON writing, atomic replacement, paginated retrieval, automatic sampling, bounded inference and a manual model setup script. The original 106 test cases were retained with response assertions updated for the extended schema. All 127 tests passed. The existing Starlette/AnyIO warning remained. Offline tests covered failed downloads, local model validation, startup without a working model, storage failures, concurrent requests and pagination.
+The React interface connects video upload, analysis progress, playback and feedback to the backend. Codex contributed API integration guidance, media delivery code and configuration for serving the interface and API from the same origin. Team members checked the integrated workflow in a browser. The milestone log does not establish authorship of individual interface components.
 
-The setup command reused the existing model without downloading it. Codex ran live HTTP inference on the authorised 720 by 1280, 30 FPS clip with frame_step=1. All 86 processed frames had a detected pose. Codex compared each retrieved page to the saved JSON, verified all 2,838 landmark identifiers and names, checked finite numbers and increasing timestamps, and confirmed the source bytes were unchanged. This checks data handling and detection coverage. No independent accuracy study or custom training was performed.
+## 8. Personalised Coaching
 
-## Commit 07 - Skeleton visualisation
+Codex generated coaching selection and presentation logic, synthetic regression tests and supporting documentation. The service ranks observations that meet evidence requirements and suggests relevant practice drills independently of the classifier and similarity score. Signal thresholds and repetition counts are experimental engineering choices. No professional tennis coach has independently validated the recommendations.
 
-Codex implemented an OpenCV body renderer, a JPEG preview endpoint and streamed FFmpeg video generation with inline playback and download. These routes reuse saved MediaPipe landmarks, filter unreliable points and match original frame indices. Optional interpolation covers short gaps between reliable samples. Codex implemented per-worker job limits, atomic output replacement and stale-result detection using an embedded pose JSON fingerprint.
+## 9. Testing and Verification
 
-Codex verified imageio-ffmpeg 0.8.2 and FFmpeg 9.0.2 with libx264, corrected frame iterator unpacking and tested no-landmark rejection before creating output files. All 159 tests passed with one existing Starlette/AnyIO warning. Tests used synthetic landmark fixtures, real H.264 encoding and failure scenarios.
+Codex wrote and ran tests covering upload rejection, storage failures, pose processing, known geometry, phase detection, scoring and coaching. At the dataset preparation milestone, 385 backend tests and 35 offline tests passed. These are historical results for that stage. The backend suite reported a Starlette/AnyIO deprecation warning.
 
-For the authorised local clip, Codex generated a silent 720 by 1280 H.264 yuv420p MP4 at 30 FPS. All 86 frames had overlays from detected poses, with zero interpolated frames. Codex compared input bytes before and after, decoded the output, checked fast-start ordering and HTTP ranges, verified playback and seeking in headless Chromium, and inspected five JPEG previews. Overlapping and incomplete limbs were visible in some views. The exercise did not validate landmark or biomechanical accuracy.
+On an authorised local clip, Codex verified pose detections on all 86 frames and checked 2,838 landmark identifiers and names. A second calculation agreed with all 294 available internal joint angles. These checks support data integrity and arithmetic consistency. Anatomical accuracy remains unverified. Some overlay views showed incomplete or overlapping limbs, and the right-handed analysis produced a partial timeline with 17 neutral observations.
 
-## Commit 08 - Approximate 2D movement measurements
+An early automated Chromium check confirmed overlay playback and seeking. A later automated browser check returned no playback result. The team's manual browser and integration tests provided separate evidence of application behaviour.
 
-Codex implemented aspect-ratio-corrected pixel coordinates, joint angles, knee flexion, projected tilts and inclination, ankle spacing, and timestamp-based wrist motion from saved pose samples. Codex added configurable reliability checks, per-metric null reasons, projection warnings, statistical summaries, atomic JSON persistence and API retrieval with source fingerprint checks. Codex also created known-geometry fixtures and tests for sampling, missing values, corrupted data, stale results and failed writes.
+## 10. Deployment and Infrastructure
 
-All 212 tests passed, including the previous 159 cases. One Starlette/AnyIO deprecation warning remained. Codex verified live HTTP generation, summary retrieval, pagination and original-index lookups on the authorised clip. All 86 stored pose frames were processed. Of 1,634 possible scalar values, 1,398 passed the checks. A second atan2-based computation agreed with all 294 available internal joint angles. This tests arithmetic only. It does not establish anatomical accuracy.
+Codex prepared the Docker build, temporary storage controls and acceptance scripts, and documented fixes for MediaPipe library and Windows build issues. The team completed two [local Docker tests](DEPLOYMENT.md#constrained-docker-results) with 512 MiB of memory and 0.5 CPU. All six analyses of the same short clip completed. The second test reached the memory limit. Both tests verified restart, model loading and session expiry.
 
-Codex compared the upload, saved pose data and overlay bytes before and after processing. All were unchanged. No inference was repeated on this clip. Projected torso crossings appeared on frames 63 through 66. Frame 64 had unreliable left arm points and a short projected right forearm. Frame 85 had unreliable left arm points and insufficient projected ankle separation. The checks apply uniformly to all videos and frames. No stroke classification, scoring or coaching was added.
+The team successfully deployed CourtLab to [Render](https://courtlab-6adc.onrender.com/) and manually tested video analysis there. The local measurements do not establish hosted performance, sustained reliability or capacity under concurrent use.
 
-## Commit 09 - Single-forehand phase detection
+## 11. Documentation and Research
 
-Codex inspected the existing services and saved inputs and established a 212-test baseline. Codex implemented time-aware body-relative wrist signals, rule-based candidate ranking, phase and event estimates, reliability warnings, per-hand persistence and retrieval. Synthetic tests cover handedness, mirroring, scale, frame sampling, noise, tracking gaps, competing movements, truncated clips and storage errors. The complete suite passed 266 tests with one existing Starlette/AnyIO warning.
+Codex reviewed the THETIS paper and repository metadata, consulted USTA and ITF coaching materials and examined research on forehand mechanics, including a closed-stance knee study abstract. It helped document the [dataset and permissions](DATASET.md), [training methodology](MODEL_TRAINING.md), [technique evaluation](TECHNIQUE_EVALUATION.md), [scoring assumptions](TECHNIQUE_SCORING.md) and [coaching sources](COACHING_RULES.md). These references informed the design. They do not independently validate CourtLab's thresholds or recommendations.
 
-Codex ran live HTTP analysis for both hands using stored data. Source hashes for the video, poses, measurements and overlay remained unchanged. No new inference was performed on the authorised clip. The overlay contact sheet supports right-handed play. The right-hand timeline was partial, with take-back at frames 1-34, forward swing at 34-45 and projected follow-through at 45-53. The motion estimate centred on frame 45 with a window of 42-48. The racket still trailed the wrist in the preview, and the arm continued wrapping after frame 53. The alternative left-hand run selected an earlier non-playing-arm burst. Neither run established stable preparation or recovery.
+## 12. Human Oversight and Responsibility
 
-Codex inspected generated trajectory, speed and timeline plots and key frame previews, investigated an onset error on truncated synthetic data and documented the heuristic limitations. No exact impact, stroke classification or independently validated accuracy is claimed. Local diagnostics are excluded from Git.
-
-## Commit 09 - Research-informed technique evaluation
-
-Codex reviewed existing measurement and phase contracts and checked the 266-test baseline. It reviewed published material linked in [TECHNIQUE_EVALUATION.md](TECHNIQUE_EVALUATION.md), including the closed-stance knee study abstract, and proposed descriptive rules and provisional engineering safeguards. No third-party classifier was integrated.
-
-Codex implemented the 20-rule engine, five API operations, per-hand storage and 50 additional tests. The full backend suite passed 316 tests with one existing Starlette/AnyIO deprecation warning. Codex ran live HTTP requests against the authorised saved right-hand analysis, generated local plots and inspected the combined overview. No pose inference, measurement generation or phase detection was repeated on that recording. The result was partial with 17 neutral observations. This exercise establishes regression behaviour only.
-
-## Commit 10 - Reference Similarity Score
-
-Codex inspected the committed evaluation engine at 932331e and ran the 316-test baseline. It implemented the read-only reference catalog, comparison and aggregation logic, evidence gates, persistence, API and 69 additional tests. The full suite passed 385 tests with one pre-existing Starlette/AnyIO warning. The engineering choices and synthetic examples are described in [TECHNIQUE_SCORING.md](TECHNIQUE_SCORING.md).
-
-Codex verified live HTTP behaviour with the existing right-hand evaluation and an empty catalog. No real score was returned. A separate in-memory engineering exercise used an invented test profile and hypothetical recording conditions. Test profiles were confined to test code and temporary test storage. No dataset was downloaded, no real reference profile was generated and no coach or scientific validation was performed.
-
-## Commit 11 - Offline THETIS preparation
-
-Codex inspected the original paper, repository metadata, six RGB trees and indexed secondary research. It built a pinned 24-file metadata plan, a bounded downloader, AVI validation, cached pose processing, masked sequences, 44 stroke-independent features, participant splits and experimental profile generation. The Commit 10 evidence gate was extracted for shared use without changing thresholds.
-
-All 385 backend and 35 offline tests passed. A temporary blank AVI exercised the existing model and cache. A single real download probe failed with Windows socket error 10013. No THETIS video was processed, no real reference profile was generated and no model was trained. See [DATASET.md](DATASET.md) for permissions, sources, synthetic verification and unresolved work.
-
-## Commit 11B - Forehand-only dataset preparation
-
-Codex filtered the pinned THETIS metadata, identified three duplicate pairs, preserved the participant reservations and prepared masked sequences and binary expertise inputs. It ran the dry run and processed 16 existing forehands, generated training diagnostics and verified that incomplete data fails readiness. No bulk transfer, external upload, training, stroke classifier or change to scoring thresholds occurred. Hand estimates are unverified. No profile passed the evidence requirements. See [DATASET.md](DATASET.md).
-
-## Commit 12 - Offline classification experiment
-
-Codex implemented read-only development validation, grouped tuning, experimental export and a separate final evaluation command. It checked training and validation against local source features, inspected frozen test metadata and headers, generated distribution charts and calculated the majority reference directly. Package installation was blocked by Windows socket error 10013. No learned results, model export, held-out feature analysis or test performance are claimed. See [MODEL_TRAINING.md](MODEL_TRAINING.md).
-
-## Commit 13 - Automated backend MVP
-
-Codex connected existing analysis services, implemented rule-based feedback, optional local inference, result caching and API tests, and documented the frontend workflow. It verified the authorised recording via a fresh local upload, checked feature parity on one training example and read the existing final metrics. No classifier retraining or new held-out evaluation occurred. HTTP range playback and frame seeking were checked. Browser automation did not return a playback result.
-
-## Personalised coaching
-
-Codex inspected the existing pipeline and saved development evaluations, consulted USTA, ITF and repository research, implemented coaching selection and presentation, and added synthetic regressions and documentation. No training, split changes or held-out tuning occurred.
-
-## Local deployment preparation
-
-Codex prepared the allowlisted Docker build, same-origin UI, production storage and request controls, acceptance scripts and regressions. It checked wheel listings and ran the staged application on Windows using the existing development clip and trusted classifier. The development team subsequently completed two constrained Docker tests. Codex documented the team-provided measurements, linked the second test screenshots and recorded the MediaPipe library fix and Windows build workaround. The results cover local Docker only. Hosted Render performance remains unverified.
+Team 141 retains responsibility for reviewing AI-generated work, deciding what to integrate and communicating the limits of the results. The team must still confirm the scope of THETIS permissions for training, model distribution and hosted inference. Successful deployment alone does not establish those permissions.
