@@ -1,8 +1,8 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { flushSync } from 'react-dom';
 import {
-  ArrowRight, Check, ListChecks, CalendarDays, ChevronRight, Play, Terminal, ScanLine, Film, History as HistoryIcon, Plus, Frame, Camera,
-  Moon, Sun, Video, X,
+  ArrowRight, Check, CalendarDays, ChevronRight, Play, Terminal, ScanLine, Film, History as HistoryIcon, Plus,
+  Moon, Sun, X,
 } from 'lucide-react';
 import { readSessions, rememberSession } from './sessions.js';
 import SessionReview from './SessionReview.jsx';
@@ -24,9 +24,9 @@ const navigation = [
 ];
 
 const recordingTips = [
-  [Frame, 'Keep your full body in frame', 'Leave space around your feet, head and racket throughout the swing.'],
-  [Camera, 'Set up a steady side view', 'Place the camera on a tripod or stable surface beside you. Use even lighting and keep the camera still.'],
-  [Video, 'Record one clear forehand', 'Start in your ready position. Record one swing and keep filming until you finish the follow-through and recover.'],
+  ['Set up a side view', 'Keep the camera steady and level.', 'Place the camera on a tripod or stable surface beside you. Use even lighting and keep the camera still.'],
+  ['Check the frame', 'Keep your feet, head and racket visible.', 'Leave enough space above your racket and below your feet to keep your whole swing in view.'],
+  ['Record one forehand', 'Include the full follow-through.', 'Start in your ready position. Record one swing and keep filming until you finish the follow-through and recover.'],
 ];
 
 function Brand() {
@@ -179,22 +179,24 @@ function RecordingTips({ detailed = false, checks, setChecks }) {
   const titleId = detailed ? 'guide-title' : 'tips-title';
   return <section className="card tips-card" aria-labelledby={titleId}>
     <div className="card-heading">
-      <h2 id={titleId}><ListChecks size={18} aria-hidden="true" />{detailed ? 'Recording guide' : 'Recording checklist'}</h2>
-      <span className="count" role="status">{completed}/{checks.length}</span>
+      <h2 id={titleId}>{detailed ? 'Recording guide' : 'Recording checklist'}</h2>
+      <span className="check-status" role="status">
+        {completed === checks.length ? 'Ready' : completed + ' / ' + checks.length}
+      </span>
       {detailed && <button className="tour-close" aria-label="Close recording guide" type="button"
         onClick={event => event.currentTarget.closest('dialog').close()}><X size={18} aria-hidden="true" /></button>}
     </div>
     <div className="check-meter" aria-hidden="true">
-      {recordingTips.map(([, title], i) => <span key={title} className={i < completed ? 'filled' : ''} />)}
+      {recordingTips.map(([title], i) => <span key={title} className={i < completed ? 'filled' : ''} />)}
     </div>
-    <ul className="checklist">{recordingTips.map(([Icon, title, description], i) => <li key={title}>
+    <ol className="checklist">{recordingTips.map(([title, hint, description], i) => <li key={title}>
       <label>
-        <Icon size={19} aria-hidden="true" />
-        <span><strong>{title}</strong>{detailed && <span className="tip-detail">{description}</span>}</span>
+        <span className="step-number" aria-hidden="true">0{i + 1}</span>
+        <span><strong>{title}</strong><span className="tip-detail">{detailed ? description : hint}</span></span>
         <input type="checkbox" checked={checks[i]} onChange={() => toggle(i)} />
         <span className="check-box" aria-hidden="true">{checks[i] && <Check size={15} />}</span>
       </label>
-    </li>)}</ul>
+    </li>)}</ol>
     {!detailed && <GuideButton>Recording guide</GuideButton>}
   </section>;
 }

@@ -184,7 +184,6 @@ html { scroll-padding-bottom: calc(112px + env(safe-area-inset-bottom)); }
   align-items: start;
 }
 .overview-grid .studio { grid-row: span 2; }
-.overview-grid .checklist label { padding-block: 12px; }
 .recent { align-self: stretch; display: flex; flex-direction: column; }
 .recent .card-heading { padding-inline: 16px; }
 .recent .empty-session { flex: 1; align-content: center; align-items: flex-start; flex-wrap: wrap; padding: 18px; gap: 12px; text-align: left; }
@@ -275,7 +274,7 @@ dialog.guide-dialog { width: min(540px, 94vw); }
 .guide-footer p:first-of-type { color: var(--green); font-weight: 600; }
 .guide-footer form { display: flex; justify-content: flex-end; gap: 10px; margin-top: 18px; flex-wrap: wrap; }
 @media (max-width: 390px) {
-  .guide-dialog .count { display: none; }
+  .guide-dialog .check-status { font-size: 11px; }
   .guide-footer .button { padding-inline: 10px; }
 }
 .tour-close { display: grid; place-items: center; width: 34px; height: 34px; background: transparent; color: var(--ink); border: 0; border-radius: 50%; }
@@ -433,57 +432,51 @@ dialog.guide-dialog { width: min(540px, 94vw); }
 .card .text-link { font: 600 13px var(--mono); }
 .empty-session p, .tips-card p { color: var(--muted); font-size: 14px; line-height: 1.5; }
 .tips-card { padding: var(--inset); }
-.tips-card:has(.checklist) { display: flex; flex-direction: column; }
 .tips-card .card-heading { margin: calc(-1 * var(--inset)) calc(-1 * var(--inset)) 0; }
-.check-meter { display: flex; gap: 4px; padding-top: 19px; }
+.check-status {
+  margin-left: auto;
+  color: var(--green);
+  font: 600 13px var(--mono);
+  white-space: nowrap;
+}
+.check-meter { display: flex; gap: 5px; padding: 16px 0 4px; }
 .check-meter span { height: 4px; flex: 1; background: var(--edge); border-radius: 4px; }
 .check-meter .filled { background: var(--green); box-shadow: 0 0 9px #bafb4633; }
-.tips-card ul.checklist { flex: 1; gap: 0; margin: 6px 0; }
+.checklist { list-style: none; margin: 0; padding: 0; }
 .checklist li + li { border-top: 1px solid var(--line); }
 .checklist label {
-  display: flex;
+  display: grid;
   position: relative;
-  width: 100%;
-  gap: 12px;
-  padding-block: 16px;
-  align-self: stretch;
+  grid-template-columns: auto 1fr auto;
+  gap: 13px;
+  padding: 13px 0;
   align-items: center;
   cursor: pointer;
   font-size: 14px;
+  line-height: 1.4;
 }
-.checklist label > svg {
-  background: linear-gradient(140deg, var(--toolbar), var(--surface));
-  border: 1px solid var(--edge);
-  box-shadow: inset 0 1px #ffffff12, 0 3px 5px #0001;
-  border-radius: 10px;
-  padding: 8px;
-  width: 36px;
-  height: 36px;
-}
-.tip-detail { display: block; color: var(--muted); margin-top: 4px; }
+.checklist strong { font-weight: 620; }
+.step-number { align-self: start; font: 13px/20px var(--mono); color: var(--muted); }
+.tip-detail { display: block; color: var(--muted); margin-top: 3px; font-size: 13px; }
+.checklist label:has(:checked) :is(strong, .step-number) { color: var(--green); }
 .checklist input { position: absolute; right: 0; opacity: 0; }
 .check-box {
   display: grid;
   place-items: center;
-  flex: none;
-  margin-left: auto;
-  width: 19px;
-  height: 19px;
-  border-radius: 6px;
+  width: 21px;
+  height: 21px;
+  border-radius: 7px;
   background: var(--canvas);
   border: 1px solid var(--muted);
 }
 .checklist label:hover .check-box { border-color: var(--green); }
 .checklist input:focus-visible + .check-box { outline: 2px solid var(--green); outline-offset: 4px; }
 .checklist input:checked + .check-box { background: var(--lime); border-color: #7cb740; }
-.checklist .check-box svg { margin: 0; color: #142300; stroke-width: 3px; }
-.tips-card ul { list-style: none; display: grid; gap: 18px; padding: 0; margin: 24px 0; }
-.tips-card li { display: flex; align-items: flex-start; gap: 12px; font-size: 15px; line-height: 1.4; }
-.tips-card li svg { flex: none; color: var(--green); }
-.tips-card li strong { font-weight: 550; }
-
-.tips-card > .text-link { padding-top: 18px; border-top: 1px solid var(--line); width: 100%; justify-content: space-between; }
-.tip-dot { width: 7px; height: 7px; margin-top: 7px; border-radius: 50%; flex: none; background: var(--green); }
+.check-box svg { color: #142300; stroke-width: 3px; }
+@media (prefers-reduced-motion: no-preference) {
+  .check-box, .check-meter span { transition: background-color .2s, border-color .2s; }
+}
+.tips-card > .text-link { padding-top: 15px; border-top: 1px solid var(--line); width: 100%; justify-content: space-between; }
 
 .session-list { list-style: none; padding: 0 22px; margin: 0; }
 .session-list li { border-top: 1px solid var(--line); }
