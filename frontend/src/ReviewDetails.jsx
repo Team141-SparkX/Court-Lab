@@ -1,7 +1,7 @@
 import React from 'react';
 import { CircleAlert, Play } from 'lucide-react';
 import {
-  additionalObservations, measurementRows, percent, phaseNames, readable, timeLabel, valueLabel,
+  additionalObservations, jumpToEvidence, measurementRows, percent, phaseNames, readable, timeLabel, valueLabel,
 } from './reviewData.js';
 
 export function DetailError({ message, retry }) {
@@ -61,7 +61,7 @@ export function PhaseMeasurements({ result, phase }) {
 
 export function ObservationJump({ item, jump, disabled }) {
   return item.start && <button type="button" className="text-link replay-link" disabled={disabled}
-    onClick={() => jump(item.start.timestamp_ms)}>
+    onClick={() => jumpToEvidence(item, jump)}>
     <Play size={14} aria-hidden="true" />Jump to {timeLabel(item.start.timestamp_ms)}
   </button>;
 }
@@ -80,6 +80,7 @@ export function CoachingDetails({ feedback, error, retry, jump, disabled, warnin
   const additional = feedback ? additionalObservations(feedback, feedback.primary_observations) : [];
   return <details className="card review-notes">
     <summary>Detailed coaching feedback</summary>
+    <p>Reliability describes tracking and timing quality. It is not a probability that advice is correct.</p>
     {error ? <DetailError message={error} retry={retry} /> : !feedback ? <p role="status">Loading detailed coaching…</p> : <>
       {additional.length ? <ul className="feedback-list">
         {additional.map((item) => <li key={item.id}>
@@ -107,6 +108,7 @@ export function CoachingDetails({ feedback, error, retry, jump, disabled, warnin
 export function PrimaryEvidence({ item }) {
   return <details className="phase-measurements">
     <summary>Supporting measurement</summary>
+    {item.cue && <><p>{item.observation}</p><p>{item.explanation}</p></>}
     <ObservationEvidence item={item} />
   </details>;
 }

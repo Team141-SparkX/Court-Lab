@@ -80,7 +80,8 @@ def queue(uid,hand,state):
     with state.analysis_lock:
         if uid in state.analysis_jobs:
             raise HTTPException(409,"Analysis already running for this video.")
-        if len(state.analysis_jobs) >= s.max_concurrent_pose_analyses + 2:
+        capacity = 1 if s.app_env == "production" else s.max_concurrent_pose_analyses + 2
+        if len(state.analysis_jobs) >= capacity:
             raise HTTPException(429,"Analysis busy. Please retry shortly.")
         try:
             save(location(uid,s,"status"),item)
@@ -119,6 +120,8 @@ def previous(uid,s):
         value = Snapshot.model_validate_json(path.read_bytes(),strict=True)
         if value.result.video_id != uid:
             raise ValueError("Wrong video")
+        # Refresh presentation from saved evidence without rewriting the snapshot.
+        value.result.feedback = feedback_service.build(value.result.evaluation)
         return value
 
 
@@ -156,6 +159,8 @@ def generate(uid,hand,state,stage,times):
         pose_service.analyze_pose(uid,s,1)
         reuse = False
     pose, raw = pose_service.load_pose(uid,s)
+    signature = pose_service.pose_signature(raw)
+    del raw
     warnings = []
     stage("overlay")
     overlay = None
@@ -180,12 +185,12 @@ def generate(uid,hand,state,stage,times):
         warnings.append("no_player_detected")
     stage("measurements")
     measurement_service.generate_measurements(uid,s)
-    record = measurement_service.read_measurements(uid,s)
     stage("phases")
     phases = phase_service.generate_phases(uid,s,hand)
     stage("evaluation")
     ev = evaluation_service.generate(uid,s,hand)
     stage("classification")
+    record = measurement_service.read_measurements(uid,s)
     prediction = prediction_service.predict(s,pose,record,ev.status)
     stage("feedback")
     feedback = feedback_service.build(ev)
@@ -209,7 +214,7 @@ def generate(uid,hand,state,stage,times):
     stage("saving")
     result.stage_seconds = times.copy()
     current = sources(uid,s,hand)
-    if (inputs(uid,s,hand) != identity or pose_service.pose_signature(raw) != ev.source_pose
+    if (inputs(uid,s,hand) != identity or signature != ev.source_pose
             or evaluation_service.read(uid,s,hand) != ev):
         raise HTTPException(409,"Inputs changed during analysis.")
     save(location(uid,s,"result"),Snapshot(inputs=identity | current,result=result))

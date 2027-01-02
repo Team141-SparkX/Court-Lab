@@ -1,10 +1,9 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { ArrowLeft, CircleAlert, Target } from 'lucide-react';
-import GuideButton from './GuideButton.jsx';
+import { ArrowLeft, ArrowRight, CircleAlert, CircleCheck, Target } from 'lucide-react';
 import { getFeedback, getResults, getSummary, videoUrl } from './api.js';
 import PageTitle from './PageTitle.jsx';
 import { CoachingDetails, Measurements, ObservationJump, PrimaryEvidence } from './ReviewDetails.jsx';
-import { activeInterval, percent, readable, timeLabel } from './reviewData.js';
+import { activeInterval, coachingGroups, percent, readable, timeLabel } from './reviewData.js';
 import StrokePhases from './StrokePhases.jsx';
 
 const statusLabels = {
@@ -163,23 +162,39 @@ function ReviewContent({ result }) {
       </section>
     </div>
 
+    <h2 className="coaching-title">Your personalised coaching</h2>
+    <p className="quiet-text">Even with 100% pose coverage, some joints or parts of your swing can be hard to see.</p>
     <div className="dashboard-grid review-feedback">
       <section className="card form-card">
-        <h2>Technique observations</h2>
-        {feedback.primary_observations.length ? <ul className="feedback-list">
-          {feedback.primary_observations.map((item) => <li key={item.id}>
-            <h3>{item.title}</h3><p>{item.observation}</p>
-            {item.explanation && <p>{item.explanation}</p>}
-            <ObservationJump item={item} jump={jump} disabled={videoError} />
-            <PrimaryEvidence item={item} />
-          </li>)}
-        </ul> : <p className="quiet-text">No technique observations are available for this clip.</p>}
+        {coachingGroups(feedback.primary_observations).map(({ label, items, kind }) =>
+          <div key={kind} className="cue-group">
+            <h3>{kind === 'strength' && <CircleCheck size={18} aria-hidden="true" />}{label}</h3>
+            <ul className="feedback-list">
+              {items.map((item) => <li key={item.id}>
+                <strong>{item.cue?.title ?? item.title}</strong>
+                <p>{item.cue?.noticed ?? item.observation}</p>
+                {item.cue ? <>
+                  <p><strong>Why it matters</strong> {item.cue.why}</p>
+                  <p><strong>{kind === 'strength' ? 'Keep doing' : 'Try this'}</strong> {item.cue.action}</p>
+                  <p>{item.cue.limitation}</p>
+                </> : <p>{item.explanation}</p>}
+                <ObservationJump item={item} jump={jump} disabled={videoError} />
+                <PrimaryEvidence item={item} />
+              </li>)}
+            </ul>
+          </div>)}
+        {!feedback.primary_observations.length && <p>We couldn't track enough of your swing for a reliable practice tip. Check the recording advice below.</p>}
       </section>
       <section className="card form-card practice-card">
-        <h2><Target size={18} aria-hidden="true" />Practice suggestions</h2>
+        <span className="tips-icon"><Target size={22} aria-hidden="true" /></span>
+        {feedback.practice_suggestions.length > 0 && <>
+          <h2>Your next practice focus</h2>
+          <p>{feedback.practice_suggestions[0].purpose}</p>
+        </>}
+        <h3>Recommended practice drills</h3>
         {feedback.practice_suggestions.length ? <ul className="feedback-list">
           {feedback.practice_suggestions.map((drill) => <li key={drill.id}>
-            <h3>{drill.name}</h3><p>{drill.purpose}</p>
+            <strong>{drill.name}</strong>
             <ol>{drill.steps.map((step, index) => <li key={index}>{step}</li>)}</ol>
           </li>)}
         </ul> : <p className="quiet-text">No drills were suggested for this recording.</p>}
@@ -191,7 +206,7 @@ function ReviewContent({ result }) {
       {feedback.recording_improvements.length > 0 && <ul>
         {[...new Set(feedback.recording_improvements)].map((tip) => <li key={tip}>{tip}</li>)}
       </ul>}
-      <GuideButton />
+      <a href="#/guide" className="text-link">Open recording guide <ArrowRight size={16} aria-hidden="true" /></a>
     </section>}
     <Measurements result={detailed.data} error={detailed.error} retry={detailed.retry} />
     <CoachingDetails feedback={fullFeedback} error={fullFeedback ? '' : coaching.error} retry={coaching.retry}

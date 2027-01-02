@@ -149,3 +149,15 @@ No integrations are simulated in this milestone. Document any future simulations
 ## Automated MVP workflow
 
 The [backend](BACKEND.md) supports a single local worker and one intended forehand per recording. Interrupted jobs require retry. Camera angle, occlusion, framing and estimated phases affect descriptive outputs. The seven optional practice activities are general observation exercises. No diagnosis or validated technique correction is provided. The classifier has limited generalisation and remains disabled by default. Reference similarity needs a compatible real profile. Original MP4 playback depends on browser codec support.
+
+## Personalised coaching
+
+Experimental coaching has not been independently validated by a professional tennis coach. Full pose coverage can coexist with hidden joints or incomplete phases. Camera depth can mimic a pause. Review before changing technique. See [coaching rules](COACHING_RULES.md).
+
+## Production demo
+
+Both [local Docker tests](DEPLOYMENT.md#constrained-docker-results) completed three analyses of the same 2.867-second clip. The second test reached the full 512 MiB limit with zero out-of-memory kills. No memory headroom remained at that peak. Longer and higher-resolution recordings remain unverified. The team deployed and manually tested v1.0.0 on Render. Hosted capacity remains unmeasured. The integrated v1.0.1 frontend awaits deployment.
+
+Recordings, overlays and results are temporary. The default retention period is one hour. Cleanup waits for idle API periods and can be delayed. Render can discard files earlier on restart, redeployment or spin-down. Browser history may still list expired reviews. Keep the original recording for reupload.
+
+A UUID link grants access to recordings and results. Use only consented demo recordings. Fixed request lengths and single-job admission do not bound decoded video memory or prevent storage abuse. Resolve model redistribution permissions before hosting.

@@ -66,6 +66,6 @@ No compatible training group could be formed. Supply independent recording revie
 
 ## Verification and Commit 12
 
-The backend passed all 385 tests before and after the change. The offline suite passed 35 tests. Synthetic verification covered 14/3/3 participant groups for 20 generated identities, AVI decoding, failures, missing data, balanced distributions, isolated reference contracts and withheld scores. A separate temporary eight-frame 256 x 192 MJPG AVI at 25 FPS exercised the actual pose model and cache. As expected for a blank clip, zero poses were detected, all resampled coordinates were masked and 44 feature slots were produced. These numbers are unrelated to the real dataset.
+Historical milestone results (see [current verification](../../README.md#verification)). The backend passed all 385 tests before and after the change. The offline suite passed 35 tests. Synthetic verification covered 14/3/3 participant groups for 20 generated identities, AVI decoding, failures, missing data, balanced distributions, isolated reference contracts and withheld scores. A separate temporary eight-frame 256 x 192 MJPG AVI at 25 FPS exercised the actual pose model and cache. As expected for a blank clip, zero poses were detected, all resampled coordinates were masked and 44 feature slots were produced. These numbers are unrelated to the real dataset.
 
 Before training, complete acquisition, verify arrays, review near duplicates and conditions, confirm rights and validate preprocessing compatibility. Keep private outputs outside Git and production.

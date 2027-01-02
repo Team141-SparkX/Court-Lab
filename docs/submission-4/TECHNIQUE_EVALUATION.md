@@ -130,6 +130,6 @@ Local files under backend/outputs/evaluations/{video_id}/diagnostics are knees.p
 
 ## Verification and future validation
 
-The backend suite passed 316 tests including all 266 prior tests. Synthetic data exercises irregular time, mirrored and sampled motion, incomplete intervals, unreliable landmarks, abrupt changes, concurrent requests and persistence failures. One clip is a regression example only.
+Historical milestone results (see [current verification](../../README.md#verification)). The backend suite passed 316 tests including all 266 prior tests. Synthetic data exercises irregular time, mirrored and sampled motion, incomplete intervals, unreliable landmarks, abrupt changes, concurrent requests and persistence failures. One clip is a regression example only.
 
 Collect consented multi-view recordings across hands, grips, stances, spin, ball heights, occlusions and frame rates. Have independent raters mark events and uncertainty, compare projected signals with synchronized reference measurements, and quantify timing errors, repeatability and abstention rates by condition. Select engineering settings on development participants and report performance on separate players before considering any quality criteria.

@@ -42,6 +42,11 @@ interface Interval {
   duration_ms: number; reliability: number; reason: string
 }
 interface Observation {
+  cue?: {
+    classification: 'strength' | 'improvement' | 'observation'
+    title: string; noticed: string; why: string; action: string; limitation: string
+    drill_id: string; priority: number
+  } | null
   id: string; category: string; title: string; observation: string; explanation: string
   phases: Phase[]; start: Boundary; end: Boundary; reliability: number
   metric: string; value: number; unit: string; warnings: string[]
@@ -102,3 +107,7 @@ function replay(video: HTMLVideoElement, result: Dashboard, point: Boundary) {
 ```
 
 Use observation.start or interval.start for seeking. Frame indices start at zero. Coverage and reliability are fractions. Show the experimental message only for supported patterns. A pattern is independent of coaching. Use the Results schema in Swagger for the extended evaluation and statistics. Per-frame arrays remain paged at V/measurements/frames and V/pose/landmarks.
+
+## Personalised coaching
+
+Summary, results and feedback retain their original fields. Use the parent observation ID, phases, start/end milliseconds, value, unit and reliability. Render cue text if present, otherwise use the original observation. Priority starts at 1. Match drill_id to practice_suggestions[].id and use the first purpose as focus. Keep recording_improvements separate.
