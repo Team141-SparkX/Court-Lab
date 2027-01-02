@@ -10,7 +10,7 @@ from app.schemas.scoring import Policy as ScoringPolicy
 
 BACKEND_DIR = Path(__file__).resolve().parents[2]
 ROOT_ENV = BACKEND_DIR.parent / ".env"
-DEV_ORIGINS = ("http://localhost:5173", "http://127.0.0.1:5173")
+DEV_ORIGINS = ("http://localhost:5173", "http://127.0.0.1:5173", "http://127.0.0.1:3000")
 
 
 class Settings(BaseSettings):

@@ -1,6 +1,6 @@
 # React integration guide
 
-Start the [backend](../../backend/README.md) with one worker. API origin is http://127.0.0.1:8000. Swagger and OpenAPI are at /docs and /openapi.json. Development CORS allows http://localhost:5173 and http://127.0.0.1:5173 plus FRONTEND_URL in the root .env. Use an origin without a path.
+Start the [backend](../../backend/README.md) with one worker. API origin is http://127.0.0.1:8000. Swagger and OpenAPI are at /docs and /openapi.json. Development CORS allows http://127.0.0.1:3000, http://localhost:5173 and http://127.0.0.1:5173 plus FRONTEND_URL in the root .env. Use an origin without a path.
 
 ## Requests
 
