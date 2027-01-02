@@ -35,7 +35,8 @@ def contact_region(signal, swing):
     while b < swing.right and speed[b + 1] >= cutoff:
         b += 1
     core = np.arange(a, b + 1)
-    weights = speed[core] * (times[core + 1] - times[core - 1])
+    weights = speed[core] * (times[np.minimum(core + 1, swing.end)]
+                             - times[np.maximum(core - 1, swing.start)])
     center = np.average(times[core], weights=weights)
     event = nearest_observation(signal, a, b, center)
     return event, max(swing.start, a - 1), min(swing.end, b + 1)
@@ -169,7 +170,7 @@ def detect_phases(source, record, hand, rules):
             break
     has_back = (projection[back] - projection[pivot] >= rules.min_amplitude * 0.4
                 and times[pivot] - times[back] >= rules.min_sustain_ms)
-    if not has_back and (swing.start > 0 or swing.end < len(frames) - 1):
+    if not has_back and not swing.clipped_onset and (swing.start > 0 or swing.end < len(frames) - 1):
         warn("interrupted_burst", "A tracking break leaves no supported reversal for this burst.")
         return finish("insufficient_data")
     first = pivot
@@ -202,7 +203,10 @@ def detect_phases(source, record, hand, rules):
             first = pivot = int(active[0])
     if first > 0:
         phases.insert(0, interval("unclassified", 0, first - 1, 0, "Unsupported leading samples"))
-    keys.forward_swing_start = key(pivot, "Onset of the sustained sweep toward the burst")
+    if swing.clipped_onset:
+        warn("forward_swing_truncated", "Tracking resumed mid-sweep. The onset is unknown.")
+    else:
+        keys.forward_swing_start = key(pivot, "Onset of the sustained sweep toward the burst")
     add("forward_swing", pivot, event, "Directed acceleration toward the high-speed core")
 
     raw = f"{hand}_wrist_speed_px_s"

@@ -22,7 +22,8 @@ def trajectory(ms):
 
 
 def clip(hand="right", mirror=1, width=800, height=600, fps=30, step=1,
-         motion=trajectory, times=None, missing=(), weak=(), translation=0, uid=None):
+         motion=trajectory, times=None, missing=(), weak=(), translation=0, uid=None,
+         wrist_height=None):
     if times is None:
         times = np.arange(0, 2650, 1000 * step / fps).round().astype(int).tolist()
     scale = min(width, height) * 0.16
@@ -36,7 +37,7 @@ def clip(hand="right", mirror=1, width=800, height=600, fps=30, step=1,
             13: (-0.5, 0), 14: (0.5, 0), 15: (-0.6, 0.25), 16: (0.6, 0.25),
             25: (-0.25, 1.1), 26: (0.25, 1.1), 27: (-0.4, 1.7), 28: (0.4, 1.7),
         }
-        coords[wrist] = (x, 0.25)
+        coords[wrist] = (x, wrist_height(ms) if wrist_height else 0.25)
         coords[elbow] = (x / 2, -0.12)
         points = [
             ImagePoint(landmark_id=k, name=NAMES[k], x=0.5 + (mirror * u + shift) * scale / width,

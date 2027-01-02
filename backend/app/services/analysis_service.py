@@ -102,7 +102,7 @@ def inputs(uid,s,hand):
     settings = {k:getattr(s,k) for k in type(s).model_fields
                 if k.startswith(("measurement_","phase_","evaluation_","pose_","overlay_"))}
     return dict(video=stamp(original(uid,s)), detector=stamp(s.pose_model_path),
-                settings=sha256(repr(settings).encode()).hexdigest(),
+                settings=sha256(repr((phase_service.VERSION, settings)).encode()).hexdigest(),
                 model=prediction_service.identity(s), hand=hand)
 
 
