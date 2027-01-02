@@ -634,6 +634,20 @@ dialog.guide-dialog { width: min(540px, 94vw); }
 .replay-link { min-height: 36px; margin-top: 4px; padding: 0; border: 0; background: transparent; }
 
 
+.coaching-title { margin: 26px 0 6px; }
+.review-feedback { margin-top: 16px; }
+.cue-group + .cue-group { border-top: 1px solid var(--line); padding-top: 16px; margin-top: 16px; }
+.cue-group > h3, .practice-card > h3 {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--green);
+  margin-bottom: 12px;
+  font-size: 16px;
+}
+.cue-group > h3 svg { flex: none; }
+.practice-card > h3 { margin-top: 18px; }
+.review-feedback .feedback-list > li > strong + p { margin-top: 6px; }
 .review-notes { margin-top: 16px; }
 details.review-notes { padding: 15px 22px; }
 .review-notes summary { cursor: pointer; font-weight: 650; }

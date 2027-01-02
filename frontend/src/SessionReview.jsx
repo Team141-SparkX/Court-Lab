@@ -1,5 +1,6 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { ArrowLeft, ArrowRight, CircleAlert, CircleCheck, Target } from 'lucide-react';
+import { ArrowLeft, CircleAlert, CircleCheck, Target } from 'lucide-react';
+import GuideButton from './GuideButton.jsx';
 import { getFeedback, getResults, getSummary, videoUrl } from './api.js';
 import PageTitle from './PageTitle.jsx';
 import { CoachingDetails, Measurements, ObservationJump, PrimaryEvidence } from './ReviewDetails.jsx';
@@ -186,12 +187,11 @@ function ReviewContent({ result }) {
         {!feedback.primary_observations.length && <p>We couldn't track enough of your swing for a reliable practice tip. Check the recording advice below.</p>}
       </section>
       <section className="card form-card practice-card">
-        <span className="tips-icon"><Target size={22} aria-hidden="true" /></span>
+        <h2><Target size={18} aria-hidden="true" />{feedback.practice_suggestions.length ? 'Your next practice focus' : 'Recommended practice drills'}</h2>
         {feedback.practice_suggestions.length > 0 && <>
-          <h2>Your next practice focus</h2>
           <p>{feedback.practice_suggestions[0].purpose}</p>
+          <h3>Recommended practice drills</h3>
         </>}
-        <h3>Recommended practice drills</h3>
         {feedback.practice_suggestions.length ? <ul className="feedback-list">
           {feedback.practice_suggestions.map((drill) => <li key={drill.id}>
             <strong>{drill.name}</strong>
@@ -206,7 +206,7 @@ function ReviewContent({ result }) {
       {feedback.recording_improvements.length > 0 && <ul>
         {[...new Set(feedback.recording_improvements)].map((tip) => <li key={tip}>{tip}</li>)}
       </ul>}
-      <a href="#/guide" className="text-link">Open recording guide <ArrowRight size={16} aria-hidden="true" /></a>
+      <GuideButton />
     </section>}
     <Measurements result={detailed.data} error={detailed.error} retry={detailed.retry} />
     <CoachingDetails feedback={fullFeedback} error={fullFeedback ? '' : coaching.error} retry={coaching.retry}
