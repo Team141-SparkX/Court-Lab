@@ -1,6 +1,7 @@
 """Describe saved evidence only. No classifier or comparison score enters this module."""
+from math import isfinite
 from app.computer_vision.technique_evaluation.rules import BY_ID
-from app.schemas.analysis import Feedback, Observation, Practice
+from app.schemas.analysis import CoachingCue, Feedback, Observation, Practice
 
 
 def activity(key, name, purpose, steps, category, codes):
@@ -23,8 +24,10 @@ LIBRARY = [
     activity("shadow","Shadow forehands","Trace the path of your playing hand.",
              ["Swing slowly without a ball.", "Watch where your hand changes direction on replay."],
              "swing","SW01 SW02"),
-    activity("rhythm","Swing rhythm","Notice how the pace changes.",
-             ["Make a few comfortable swings.", "Compare the timing of the take-back and forward movement."],
+    activity("rhythm","One smooth swing","Connect the forward swing to your finish.",
+             ["Without a ball, take your hand back slowly.",
+              "Say 'through' as you swing forward and let your arm finish naturally.",
+              "Repeat five times at a comfortable pace. Check one replay for a stop and restart."],
              "swing","SW03 SW04 SW05 SW08"),
     activity("finish","Follow-through observation","Compare the ends of your swings.",
              ["Record one forehand at a time.", "Pause each replay as the playing hand settles."],
@@ -90,26 +93,99 @@ def describe(f, tolerance):
                        value=value, unit=f.unit, warnings=f.warnings)
 
 
+# Only these observations have a beginner cue. Other findings stay in details.
+CUES = {
+    "SW01": ("Watch your take-back", "We tracked your hitting hand as you prepared to swing.",
+             "Seeing when you take your hand back can help you plan the move forward.",
+             "Compare where your hand turns around on two slow swings."),
+    "SW02": ("Trace your forward swing", "We tracked your hitting hand during the forward swing.",
+             "Following your hand helps you see how the take-back connects to the swing.",
+             "Watch your hand change direction, then copy the movement slowly without a ball."),
+    "SW06": ("Watch your finish", "We tracked your hand after the likely hitting moment.",
+             "Watching the finish can help you link it to the rest of your swing.",
+             "Let your hand finish comfortably and compare two replays."),
+    "UB02": ("Watch your hitting arm", "We could see your elbow during the forward swing.",
+             "Different players use different arm shapes. You can compare your own swings.",
+             "Try a few slow swings with a relaxed arm, without forcing it straight."),
+    "LB01": ("Check your starting position", "We could see both knees as you got ready.",
+             "A relaxed starting position can help you move towards the ball.",
+             "Try starting with a comfortable bend in your knees before you swing."),
+}
+
+
+def coaching(card, finding, ev):
+    if (card.reliability < .7 or finding.valid_frame_count < 6
+            or finding.interpolation_fraction or finding.measurement_coverage < 1
+            or set(card.warnings) - {"partial_timeline", "contact_proxy"}
+            or any(p not in ev.phase_summaries for p in card.phases)):
+        return None
+    kind = "observation"
+    limitation = "This camera view cannot show the full movement in depth."
+    if card.id == "SW08":
+        speed = ev.phase_summaries["forward_swing"].statistics.get("relative_speed")
+        threshold = finding.details.get("threshold_torso_s", 0)
+        if not speed or threshold <= 0 or speed.median <= threshold:
+            return None
+        if card.value == 0 and speed.minimum > threshold:
+            kind = "strength"
+            title = "Continuous forward swing"
+            noticed = "Your hitting hand kept moving in this view with no long pause detected."
+            action = "Keep that flowing movement when you swing without a ball."
+        elif (finding.details.get("slow_frames", 0) >= 3
+              and card.value >= finding.details.get("stable_ms", float("inf"))
+              and "abrupt_speed_peak" not in ev.warnings):
+            kind = "improvement"
+            title = "Try a smoother forward swing"
+            noticed = "Your hand seemed to slow down in the middle of the swing, then pick up again."
+            action = "Replay the swing. If you see a stop, try swinging through in one relaxed motion."
+        else:
+            return None
+        why = "A steady rhythm can help you connect the swing to your finish."
+        limitation = "Moving towards the camera can look like slowing down. Short pauses can be missed."
+    elif card.id in CUES:
+        title, noticed, why, action = CUES[card.id]
+        if card.id == "UB02" and abs(card.value) > ev.policy.angle_tolerance:
+            change = "bent" if card.value < 0 else "straightened"
+            noticed = f"Your hitting arm {change} as you swung forward."
+        if card.id == "SW06":
+            limitation = "The hitting moment is estimated from your hand. We cannot see exact ball contact."
+    else:
+        return None
+    drill = next(a for a in LIBRARY if card.id in a.rules)
+    return CoachingCue(classification=kind, title=title, noticed=noticed, why=why,
+                       action=action, limitation=limitation, drill_id=drill.id, priority=1)
+
+
 def build(ev):
     cards, withheld, tips = [], {}, []
     for f in ev.results:
         if (ev.status not in ("completed","partial") or f.status != "neutral_observation"
+                or f.observed_value is None or not isfinite(f.observed_value) or not f.supporting_frames
                 or f.reliability < .4 or f.measurement_coverage < ev.policy.min_coverage
                 or {"variable_signal","time_gap"}.intersection(f.warnings)):
             withheld[f.rule_id] = [f.status, *f.warnings]
         else:
-            cards.append(describe(f, ev.policy.angle_tolerance))
+            card = describe(f, ev.policy.angle_tolerance)
+            card.cue = coaching(card, f, ev)
+            cards.append(card)
     cards.sort(key=lambda c: (-c.reliability, c.id))
     primary, suggestions = [], []
-    for card in cards:
+    candidates = [c for c in cards if c.cue]
+    candidates.sort(key=lambda c: (c.cue.classification == "observation", -c.reliability,
+                                   c.id != "SW02", c.id))
+    for card in candidates:
         if any(card.category == other.category for other in primary):
             continue
+        card.cue.priority = len(primary) + 1
         primary.append(card)
-        suggestions.append(next(a for a in LIBRARY if card.id in a.rules))
+        suggestions.append(next(a for a in LIBRARY if a.id == card.cue.drill_id))
         if len(primary) == 3:
             break
-    if not cards:
-        tips.append("Record one clear forehand with your full body visible and the camera steady.")
+    for card in cards:
+        if card not in primary:
+            card.cue = None
+    if not primary:
+        tips.append("Use a steady camera and keep your hitting hand and full body in view for one forehand.")
     if "preparation" not in ev.phase_summaries:
         tips.append("Preparation was unclear. Start recording a few seconds before you swing.")
     if "recovery" not in ev.phase_summaries:

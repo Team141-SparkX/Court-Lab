@@ -132,7 +132,7 @@ LB01 lacked preparation. LB05 carried a gap warning. The other 12 descriptive ru
 
 For LB03 the observed change was 4.594338 degrees. The invented median was 0 and MAD was 10. Scale = 14.826, z approximately 0.3099 and similarity 95.3120. For an independent interval example with bounds [-2, 5] and scale 1, x = 4 has distance 0 and similarity 100. At x = 6 distance is 1 and similarity is 60.6531.
 
-The full suite passed 385 tests including 316 prior tests. No real reference cohort was available for verification.
+Historical milestone results (see [current verification](../../README.md#verification)). The full suite passed 385 tests including 316 prior tests. No real reference cohort was available for verification.
 
 ## Commit 11 prerequisites
 

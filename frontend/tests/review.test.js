@@ -42,3 +42,22 @@ test('validates video type, empty files, file size, and the exact maximum durati
   assert.match(durationError(30.001), /30 seconds/);
   assert.equal(durationError(NaN), '');
 });
+
+import { coachingGroups, jumpToEvidence } from '../src/reviewData.js';
+
+test('shows a legacy observation once and omits unsupported coaching sections', () => {
+  const old = { id: 'UB02' };
+  const rhythm = { id: 'SW08', cue: { classification: 'strength' } };
+  const groups = coachingGroups([old, rhythm, old]);
+  assert.deepEqual(groups.map(g => g.items), [[rhythm], [old]]);
+  assert.deepEqual(coachingGroups([]), []);
+  assert.equal(coachingGroups([{ id: 'SW08', cue: { classification: 'improvement' } }])[0].label, 'What to improve');
+});
+
+test('coaching jumps pass exact milliseconds including zero and ignore missing evidence', () => {
+  const calls = [];
+  for (const timestamp_ms of [0, 1133, undefined, -1, NaN]) {
+    jumpToEvidence({ start: { timestamp_ms } }, ms => calls.push(ms));
+  }
+  assert.deepEqual(calls, [0, 1133]);
+});

@@ -22,3 +22,7 @@ Run the focused tests and create a production bundle from `frontend`.
 npm.cmd test
 npm.cmd run build
 ```
+
+## Personalised coaching
+
+Your personalised coaching groups strengths, possible improvements and neutral observations beside a practice focus and linked drills. Jump to the first supporting frame and expand Supporting measurement for technical evidence. Recording tips remain separate. Older responses use the original observation text. See the [API guide](../docs/submission-4/FRONTEND_API_GUIDE.md).

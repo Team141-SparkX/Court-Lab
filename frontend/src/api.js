@@ -1,4 +1,8 @@
-const apiOrigin = (import.meta.env?.VITE_API_ORIGIN || 'http://127.0.0.1:8000').replace(/\/+$/, '');
+export function resolveOrigin(override, production, origin) {
+  return (override || (production ? origin : 'http://127.0.0.1:8000')).replace(/\/+$/, '');
+}
+
+const apiOrigin = resolveOrigin(import.meta.env?.VITE_API_ORIGIN, import.meta.env?.PROD, globalThis.location?.origin ?? '');
 const finished = ['completed', 'partial', 'insufficient_data'];
 
 export function videoUrl(path) {
@@ -33,7 +37,9 @@ async function request(path, options = {}) {
     const detail = Array.isArray(data?.detail)
       ? data.detail.map((item) => item.msg).join(' ')
       : data?.detail;
-    const error = new Error(typeof detail === 'string' ? detail : 'The analysis server could not complete the request.');
+    const error = new Error(response.status === 404 && path.startsWith('/videos/')
+      ? 'This session is unavailable or has expired. Upload the recording again.'
+      : typeof detail === 'string' ? detail : 'The analysis server could not complete the request.');
     error.status = response.status;
     throw error;
   }

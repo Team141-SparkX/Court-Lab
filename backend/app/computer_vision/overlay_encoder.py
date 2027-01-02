@@ -1,3 +1,4 @@
+import os
 import subprocess
 from contextlib import contextmanager
 from math import isclose
@@ -34,7 +35,7 @@ def encode_mp4(path: Path, source, signature: str):
         "-video_size", f"{source.width}x{source.height}",
         "-framerate", str(source.fps), "-i", "pipe:0",
         "-an", "-vf", "pad=ceil(iw/2)*2:ceil(ih/2)*2:0:0",
-        "-c:v", "libx264", "-threads", "2", "-preset", "veryfast", "-crf", "18",
+        "-c:v", "libx264", "-threads", os.getenv("COURTLAB_ENCODER_THREADS", "2"), "-preset", "veryfast", "-crf", "18",
         "-pix_fmt", "yuv420p", "-movflags", "+faststart",
         "-metadata", f"comment={signature}", "-f", "mp4", str(path),
     ]

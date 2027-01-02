@@ -80,3 +80,20 @@ export function additionalObservations(feedback, primary) {
     return true;
   });
 }
+
+export function coachingGroups(cards) {
+  const labels = {
+    strength: "What you're doing well",
+    improvement: 'What to improve',
+    observation: 'What we noticed',
+  };
+  const unique = [...new Map(cards.map(card => [card.id, card])).values()];
+  return Object.entries(labels).map(([kind, label]) => ({
+    kind, label, items: unique.filter(card => (card.cue?.classification ?? 'observation') === kind),
+  })).filter(group => group.items.length);
+}
+
+export function jumpToEvidence(item, jump) {
+  const ms = item.start?.timestamp_ms;
+  if (Number.isFinite(ms) && ms >= 0) jump(ms);
+}

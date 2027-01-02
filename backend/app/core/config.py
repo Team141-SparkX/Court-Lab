@@ -21,6 +21,7 @@ class Settings(BaseSettings):
     app_name: str = "CourtLab API"
     app_env: Literal["development", "testing", "production"] = "development"
     debug: bool = False
+    retention_seconds: PositiveInt = Field(default=3600, exclude=True)
     database_url: str = "sqlite:///./data/courtlab.db"
     frontend_url: str = DEV_ORIGINS[0]
     max_video_size_mb: PositiveInt = 50
