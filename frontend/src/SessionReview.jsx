@@ -1,5 +1,6 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { ArrowLeft, ArrowRight, CircleAlert, Target } from 'lucide-react';
+import { ArrowLeft, CircleAlert, Target } from 'lucide-react';
+import GuideButton from './GuideButton.jsx';
 import { getFeedback, getResults, getSummary, videoUrl } from './api.js';
 import PageTitle from './PageTitle.jsx';
 import { CoachingDetails, Measurements, ObservationJump, PrimaryEvidence } from './ReviewDetails.jsx';
@@ -175,8 +176,7 @@ function ReviewContent({ result }) {
         </ul> : <p className="quiet-text">No technique observations are available for this clip.</p>}
       </section>
       <section className="card form-card practice-card">
-        <span className="tips-icon"><Target size={22} aria-hidden="true" /></span>
-        <h2>Practice suggestions</h2>
+        <h2><Target size={18} aria-hidden="true" />Practice suggestions</h2>
         {feedback.practice_suggestions.length ? <ul className="feedback-list">
           {feedback.practice_suggestions.map((drill) => <li key={drill.id}>
             <h3>{drill.name}</h3><p>{drill.purpose}</p>
@@ -191,7 +191,7 @@ function ReviewContent({ result }) {
       {feedback.recording_improvements.length > 0 && <ul>
         {[...new Set(feedback.recording_improvements)].map((tip) => <li key={tip}>{tip}</li>)}
       </ul>}
-      <a href="#/guide" className="text-link">Open recording guide <ArrowRight size={16} aria-hidden="true" /></a>
+      <GuideButton />
     </section>}
     <Measurements result={detailed.data} error={detailed.error} retry={detailed.retry} />
     <CoachingDetails feedback={fullFeedback} error={fullFeedback ? '' : coaching.error} retry={coaching.retry}

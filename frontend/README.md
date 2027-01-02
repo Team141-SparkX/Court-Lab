@@ -8,7 +8,7 @@ npm.cmd ci
 npm.cmd run dev
 ```
 
-Open http://127.0.0.1:5173. The frontend uses http://127.0.0.1:8000 by default. For a different backend, set `VITE_API_ORIGIN` to its origin before starting Vite or building. Add the frontend origin to the backend's `FRONTEND_URL` setting if it differs from the default development origins.
+Open http://127.0.0.1:3000. The frontend uses http://127.0.0.1:8000 by default. For a different backend, set `VITE_API_ORIGIN` to its origin before starting Vite or building. Add the frontend origin to the backend's `FRONTEND_URL` setting if it differs from the default development origins.
 
 Use **New analysis** to upload a single forehand MP4 and choose your hitting hand. The frontend checks the default 50 MB and 30 second limits. If the browser cannot read the duration, the server validates it during upload. For a new upload that successfully returns a video ID, the browser keeps the ID and hitting hand until the review opens or the pending upload is discarded. If waiting times out after three minutes, use **Retry analysis** to check the server status and resume.
 

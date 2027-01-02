@@ -6,7 +6,7 @@ from app.main import create_app
 
 pytestmark = pytest.mark.usefixtures("clean_env")
 FRONTEND = "https://court.example.org"
-LOCAL = ["http://localhost:5173", "http://127.0.0.1:5173"]
+LOCAL = ["http://localhost:5173", "http://127.0.0.1:5173", "http://127.0.0.1:3000"]
 
 
 @pytest.fixture
