@@ -39,7 +39,9 @@ def case(tmp_path, clean_env):
 
 def install(case, **overrides):
     # Exercise the real catalog parser only inside pytest's disposable directory.
-    data = synthetic().model_dump(mode="json") | {"source_type": "research_dataset"} | overrides
+    data = synthetic().model_dump(mode="json") | {
+        "source_type": "research_dataset", "phase_algorithm": phase_service.VERSION,
+    } | overrides
     case.profile.parent.mkdir(exist_ok=True)
     case.profile.write_text(json.dumps(data))
 
@@ -65,6 +67,13 @@ def test_empty_catalog_and_synthetic_isolation(case):
     assert data["categories"] == data["metric_results"] == []
     assert case.api.get(case.url).json() == data
     assert before == case.source.read_bytes()
+
+
+def test_old_phase_profile_cannot_score_current_motion(case):
+    install(case, phase_algorithm="forehand-2d-v1")
+    result = post(case).json()
+    assert result["scored_metric_count"] == 0
+    assert result["overall_similarity"] is None
 
 
 def test_profiles_and_roundtrip(case):

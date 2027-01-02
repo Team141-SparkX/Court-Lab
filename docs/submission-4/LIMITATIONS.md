@@ -114,6 +114,31 @@ Reliability ranges from 0 to 1 and expresses heuristic evidence strength. The ba
 
 HTTP 200 includes detected (all five intervals), partial (some supported), ambiguous (competing candidates), no_swing_detected (no qualifying burst) and insufficient_data (inadequate or interrupted evidence). No selected swing yields no event estimates. Validation requires independently labelled clips across players, hands, views, frame rates and missing-data conditions. Compare event timing and boundary errors against human annotations before relying on estimates.
 
+### Partial swing diagnostics
+
+Local runs used every frame, the selected hand and the same MediaPipe model with optional classification disabled. All three overlays rendered. The before and after columns show analysis status, evaluated rules out of 20 and recommended drills. Both diagnostics originally had only an unclassified interval because two weaker candidates competed after the main sweep was rejected.
+
+| Recording | Pose detections | Reliable wrist and torso / measurement coverage | Before | After | Supported phases after |
+| --- | --- | --- | --- | --- | --- |
+| Sample, right, 720×1280 | 86/86 | 89.5% / 85.6% | partial, 17, 2 | partial, 17, 2 | Backswing, forward swing, follow-through (unchanged) |
+| Front view, left, 640×480 | 73/73 | 83.6% / 94.8% | insufficient_data, 0, 0 | partial, 12, 0 | Forward swing in progress, follow-through, recovery |
+| Portrait, right, 478×850 | 243/243 | 84.8% / 80.6% | insufficient_data, 0, 0 | partial, 18, 3 | Preparation, backswing, forward swing, follow-through |
+
+In table order, timestamp increments were 33–34, 55–56 and 16–17 ms. Median torso lengths were 211.6, 111.3 and 137.4 pixels. Selected wrist chords spanned 1.94, 1.68 and 1.50 torso lengths with peaks of 9.48, 5.91 and 10.97 torso lengths per second. The existing pixel conversion and torso scaling handled these aspect ratios.
+
+Two exceptions to the standard candidate checks apply in forehand-2d-v2. Both require twice the adaptive speed threshold, twice the displacement floor and at least two supporting changes.
+
+- **Interrupted onset.** Left wrist visibility fell below 0.6 for 12 frames. Tracking resumed at 1889 ms during the sweep. Two-sided prominence at 2056 ms was 0.12, below 0.18. The remaining candidates at 389 and 3889 ms had a rank ratio of 0.93, above the ambiguity limit of 0.78. A burst underway when tracking resumes can now use visible deceleration if speed falls to half the peak or lower, consistency reaches 0.85, support lasts twice the minimum duration and the chord is fully observed. No onset keyframe is inferred across the gap. Drills requiring the truncated forward swing are withheld.
+- **Curved finish.** The portrait sweep at 1749 ms had a displacement-to-path ratio of 0.632, below 0.65. Preparation and later movement at 1116 and 3215 ms competed at a ratio of 0.89. A strong curved path can now retry direction over 150 ms on each side while keeping the original 200 ms flanks for prominence. Consistency reached 0.784. The same ambiguity check still applies.
+
+The review separates rule evaluation from descriptive observations and stricter drill eligibility. Remaining exclusions were as follows.
+
+- **Sample, 14 observations.** LB01 and LB02 lacked preparation. LB04 and LB05 had time gaps. SW04 had noisy speed and SW05 had variable timing evidence with reliability 0.33. Recovery was unseen.
+- **Front view, 8 observations.** LB01–03, UB01 and SW01 lacked required phases. SW04 lacked temporal resolution, SW06 had only two samples over too short an interval and SW08 lacked continuity evidence. LB05 and UB05 varied excessively. UB03 and SW05 had missing or weak evidence and reliability 0.38. The forward interval had four wrist samples and three usable elbow samples, below the six required for a drill. Its reliability was 0.49 against a 0.70 coaching minimum.
+- **Portrait, 13 observations.** LB02, LB03, LB05 and LB06 varied excessively. SW04 had noisy speed, SW05 had reliability 0.33 around an abrupt peak and SW06 lacked sufficient duration. Tracking broke after the finish, so later walking did not establish recovery.
+
+These three examples cannot establish general accuracy. A projected wrist sweep cannot identify a sport, confirm ball contact or automatically determine handedness. Reanalyse old sessions to apply the new phase version. Reference profiles require matching algorithm versions.
+
 ## Phase-specific technique evaluation
 
 [The evaluation engine](TECHNIQUE_EVALUATION.md) describes projected motion in saved phases. The 20 rules use provisional engineering gates. Reliability expresses support for an observation. No clinical, coaching or performance threshold has been validated. Missing preparation and recovery cannot establish a player fault. Contact and peak timing share wrist data, while projected follow-through can end before the arm finishes moving.

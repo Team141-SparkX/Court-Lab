@@ -20,6 +20,7 @@ class Swing:
     prominence: float
     support: list[str]
     rank: float
+    clipped_onset: bool = False
 
 
 def supporting_changes(samples, scale):
@@ -57,6 +58,20 @@ def find_swings(signal: Signal, rules: PhaseRules):
             # A temporally local chord defines the swing axis in either camera direction.
             a = max(start, int(times.searchsorted(times[i] - 200)))
             b = min(end, int(times.searchsorted(times[i] + 200, side="right")) - 1)
+            if min(i - a, b - i) < 1:
+                continue
+            # Measure prominence on the same time span for straight and curved paths.
+            entry, exit_speed = speed[a:i].min(), speed[i+1:b+1].min()
+            # A wrapping finish can bend the outer chord. Retry only a strong,
+            # multi-joint sweep on a shorter elapsed-time window.
+            path = np.linalg.norm(np.diff(p[a:b+1], axis=0), axis=1).sum()
+            curved = np.linalg.norm(p[b] - p[a]) < 0.65 * path
+            if curved:
+                if peak < 2 * threshold:
+                    continue
+                a = max(a, int(times.searchsorted(times[i] - 150)))
+                b = min(b, int(times.searchsorted(times[i] + 150, side="right")) - 1)
+                path = np.linalg.norm(np.diff(p[a:b+1], axis=0), axis=1).sum()
             vector = p[b] - p[a]
             amplitude = float(np.linalg.norm(vector))
             if amplitude < rules.min_amplitude or min(i - a, b - i) < 1:
@@ -66,8 +81,7 @@ def find_swings(signal: Signal, rules: PhaseRules):
             after = (p[b] - p[i]) @ axis
             if min(before, after) < rules.min_amplitude * 0.15:
                 continue
-            distance = np.linalg.norm(np.diff(p[a:b+1], axis=0), axis=1).sum()
-            consistency = float(amplitude / distance)
+            consistency = float(amplitude / path)
             if consistency < 0.65:
                 continue
             left = right = i
@@ -80,11 +94,20 @@ def find_swings(signal: Signal, rules: PhaseRules):
             duration = times[right] - times[left]
             if duration < rules.min_sustain_ms or signal.observed[left:right+1].sum() < 2:
                 continue
-            flank = max(speed[a:i].min(), speed[i+1:b+1].min())
+            changes = supporting_changes(signal.support[a:b+1], signal.torso_length)
+            corroborated = amplitude >= 2 * rules.min_amplitude and len(changes) >= 2
+            if curved and not corroborated:
+                continue
+            # After occlusion the acceleration may be missing. Require a long,
+            # straight measured sweep and a clear slowdown on the visible side.
+            clipped = bool(start > 0 and left == start and corroborated
+                           and exit_speed <= 0.5 * peak and peak >= 2 * threshold
+                           and consistency >= 0.85 and duration >= 2 * rules.min_sustain_ms
+                           and signal.observed[a:b+1].all())
+            flank = exit_speed if clipped else max(entry, exit_speed)
             prominence = float(max(0, 1 - flank / peak))
             if prominence < 0.18:
                 continue
-            changes = supporting_changes(signal.support[a:b+1], signal.torso_length)
             rank = float(np.sqrt(amplitude * peak) * consistency * (0.6 + 0.4 * prominence)
                          * (1 + 0.04 * min(4, len(changes))))
             # A short bridge can contain the local maximum. Anchor evidence to a real sample.
@@ -94,7 +117,7 @@ def find_swings(signal: Signal, rules: PhaseRules):
                 continue
             anchor = int(measured[np.argmax(speed[measured])])
             candidates.append(Swing(start, end, anchor, left, right, axis, amplitude,
-                                    consistency, prominence, changes, rank))
+                                    consistency, prominence, changes, rank, clipped))
     # Suppress neighbouring maxima of the same burst, not separate strokes.
     distinct = []
     for candidate in sorted(candidates, key=lambda c: -c.rank):

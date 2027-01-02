@@ -13,7 +13,7 @@ from app.schemas.measurement import MeasurementRecord, MeasurementSource
 from app.schemas.phase import Hand, PhaseResult, PhaseRules, VideoInfo
 from app.services.pose_service import pose_signature, read_pose_bytes
 
-VERSION = "forehand-2d-v1"
+VERSION = "forehand-2d-v2"
 LIMITATIONS = [
     "Assumes one intended forehand. Stroke type and handedness are not inferred.",
     "2D wrist motion depends on the camera and may include tracking errors.",

@@ -114,6 +114,8 @@ CUES = {
 
 
 def coaching(card, finding, ev):
+    if "forward_swing_truncated" in ev.warnings and "forward_swing" in card.phases:
+        return None
     if (card.reliability < .7 or finding.valid_frame_count < 6
             or finding.interpolation_fraction or finding.measurement_coverage < 1
             or set(card.warnings) - {"partial_timeline", "contact_proxy"}
@@ -184,7 +186,17 @@ def build(ev):
     for card in cards:
         if card not in primary:
             card.cue = None
-    if not primary:
+    if "forward_swing_truncated" in ev.warnings:
+        tips.append("Wrist tracking resumed mid-swing. Check Detailed coaching feedback for available measurements. Keep the wrist visible through the take-back.")
+    elif "competing_swings" in ev.warnings:
+        tips.append("Several movements looked equally strong. Trim the clip to one forehand with a brief pause before and after.")
+    elif "no_burst" in ev.warnings:
+        tips.append("No clear wrist sweep was visible. Check the selected hitting hand and film the whole swing from the side.")
+    elif "insufficient_signal" in ev.warnings or "interrupted_burst" in ev.warnings:
+        tips.append("Tracking lost the hitting wrist or torso. Keep both visible throughout the swing.")
+    elif not primary and cards:
+        tips.append("Some measurements are visible in Detailed coaching feedback, but the evidence is too limited to recommend a drill.")
+    elif not primary:
         tips.append("Use a steady camera and keep your hitting hand and full body in view for one forehand.")
     if "preparation" not in ev.phase_summaries:
         tips.append("Preparation was unclear. Start recording a few seconds before you swing.")

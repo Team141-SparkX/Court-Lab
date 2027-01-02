@@ -172,3 +172,44 @@ def test_cut_during_follow_through():
 
 def test_single_position_jump_is_not_a_swing():
     assert analyze(motion=lambda t: 1.2 if t > 1000 else 0).status == "no_swing_detected"
+
+
+@pytest.mark.parametrize("fps", [18, 30, 60])
+@pytest.mark.parametrize("hand,mirror", [("left", -1), ("right", 1)])
+def test_reacquired_wrist_only_supports_visible_sweep(fps, hand, mirror):
+    result = analyze(fps=fps, hand=hand, mirror=mirror, width=640, height=480,
+                     weak=range(int(.6 * fps), round(1.13 * fps)))
+    assert result.status == "partial"
+    assert "forward_swing_truncated" in {w.code for w in result.warnings}
+    assert result.keyframes.forward_swing_start is None
+    assert result.keyframes.maximum_backswing is None
+    assert result.keyframes.estimated_contact is not None
+    assert all(p.start.timestamp_ms >= 1100 for p in result.phases if p.name != "unclassified")
+
+
+@pytest.mark.parametrize("fps", [18, 60])
+def test_curved_finish_with_later_arm_movement(fps):
+    # A projected arc wraps back across the body before the player walks away.
+    def motion(ms):
+        return np.interp(ms, [0, 400, 1000, 1150, 1250, 1350, 1450, 1550, 2000, 2400],
+                         [0, 0, -1, -1, -.7, .4, .6, .1, .1, -.8])
+
+    def height(ms):
+        return np.interp(ms, [0, 1150, 1250, 1350, 1450, 1550, 2000, 2400],
+                         [0, 0, .3, .3, -.2, -.45, -.45, 0])
+
+    result = analyze(fps=fps, width=478, height=850, motion=motion,
+                     wrist_height=height, translation=.5,
+                     missing=range(round(1.6 * fps), round(1.95 * fps)))
+    assert result.status == "partial"
+    assert result.keyframes.recovery_reference is None
+    assert 1200 <= result.keyframes.estimated_contact.timestamp_ms <= 1400
+    assert "follow_through" in {p.name for p in result.phases}
+
+
+@pytest.mark.parametrize("fps", [18, 60])
+@pytest.mark.parametrize("translation", [0, 1.5])
+def test_stationary_or_walking_with_tracking_break(fps, translation):
+    result = analyze(fps=fps, missing=range(fps, fps + fps // 3), translation=translation,
+                     motion=lambda t: .15 * math.sin(t / 100))
+    assert result.status == "no_swing_detected"

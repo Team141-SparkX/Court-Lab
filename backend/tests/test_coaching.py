@@ -60,6 +60,15 @@ def test_invalid_and_missing(value):
     assert build(ev).recording_improvements
 
 
+def test_truncated_sweep_keeps_measurements_without_prescribing_a_drill():
+    ev = review()
+    ev.warnings = ["forward_swing_truncated"]
+    feedback = build(ev)
+    assert feedback.observations
+    assert not feedback.practice_suggestions
+    assert "mid-swing" in feedback.recording_improvements[0]
+
+
 def test_no_conflicting_fallback_or_duplicate_drill():
     ev = review(slow=6)
     ev.warnings.append("abrupt_speed_peak")
